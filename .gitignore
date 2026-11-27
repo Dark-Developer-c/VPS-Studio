@@ -1,0 +1,18 @@
+.vs/
+.vscode/
+.idea/
+**/bin/
+**/obj/
+**/TestResults/
+*.user
+*.suo
+*.cache
+publish/
+
+Releases/
+
+# Never commit code-signing private material
+*.pfx
+*.p12
+*.pvk
+*.snk

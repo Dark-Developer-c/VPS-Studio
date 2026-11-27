@@ -1,0 +1,171 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="VPSStudio.App"
+             RequestedThemeVariant="Dark">
+  <Application.Styles>
+    <FluentTheme />
+    <StyleInclude Source="avares://AvaloniaEdit/Themes/Fluent/AvaloniaEdit.xaml" />
+
+    <!-- DewVPS Studio visual system: deep navy surfaces, cool blue accent and soft hover motion. -->
+    <Style Selector="Window">
+      <Setter Property="Background" Value="#101720" />
+      <Setter Property="Foreground" Value="#E4EAF2" />
+      <Setter Property="FontFamily" Value="Segoe UI, sans-serif" />
+    </Style>
+
+    <Style Selector="TextBlock.sectionTitle">
+      <Setter Property="FontSize" Value="10" />
+      <Setter Property="FontWeight" Value="Bold" />
+      <Setter Property="Foreground" Value="#91A2B8" />
+    </Style>
+
+    <Style Selector="Button">
+      <Setter Property="Background" Value="#202B3A" />
+      <Setter Property="Foreground" Value="#E1E9F3" />
+      <Setter Property="BorderBrush" Value="#34445A" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="Padding" Value="11,6" />
+      <Setter Property="CornerRadius" Value="6" />
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="Transitions">
+        <Transitions>
+          <BrushTransition Property="Background" Duration="0:0:0.14" />
+          <BrushTransition Property="BorderBrush" Duration="0:0:0.14" />
+          <DoubleTransition Property="Opacity" Duration="0:0:0.14" />
+        </Transitions>
+      </Setter>
+    </Style>
+    <Style Selector="Button:pointerover">
+      <Setter Property="Background" Value="#2B3B50" />
+      <Setter Property="BorderBrush" Value="#4C6687" />
+    </Style>
+    <Style Selector="Button:pressed">
+      <Setter Property="Background" Value="#1A2635" />
+    </Style>
+    <Style Selector="Button:disabled">
+      <Setter Property="Opacity" Value="0.48" />
+    </Style>
+    <Style Selector="Button.primary">
+      <Setter Property="Background" Value="#246CB4" />
+      <Setter Property="BorderBrush" Value="#3989D7" />
+      <Setter Property="Foreground" Value="#FFFFFF" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="Button.primary:pointerover">
+      <Setter Property="Background" Value="#2D82D2" />
+      <Setter Property="BorderBrush" Value="#64A8E8" />
+    </Style>
+    <Style Selector="Button.danger">
+      <Setter Property="Background" Value="#3B252B" />
+      <Setter Property="BorderBrush" Value="#69404A" />
+      <Setter Property="Foreground" Value="#F2C5CC" />
+    </Style>
+    <Style Selector="Button.danger:pointerover">
+      <Setter Property="Background" Value="#58303A" />
+      <Setter Property="BorderBrush" Value="#96515E" />
+    </Style>
+    <Style Selector="Button.quiet">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+      <Setter Property="Padding" Value="8,5" />
+    </Style>
+    <Style Selector="Button.quiet:pointerover">
+      <Setter Property="Background" Value="#263548" />
+      <Setter Property="BorderBrush" Value="#263548" />
+    </Style>
+
+    <Style Selector="TextBox">
+      <Setter Property="Background" Value="#121B27" />
+      <Setter Property="Foreground" Value="#E0E8F2" />
+      <Setter Property="BorderBrush" Value="#35465D" />
+      <Setter Property="CaretBrush" Value="#DCEBFF" />
+      <Setter Property="SelectionBrush" Value="#285D91" />
+      <Setter Property="Padding" Value="8,6" />
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="CornerRadius" Value="6" />
+      <Setter Property="Transitions">
+        <Transitions>
+          <BrushTransition Property="Background" Duration="0:0:0.14" />
+          <BrushTransition Property="BorderBrush" Duration="0:0:0.14" />
+        </Transitions>
+      </Setter>
+    </Style>
+    <Style Selector="TextBox:focus">
+      <Setter Property="BorderBrush" Value="#438ED2" />
+    </Style>
+
+    <Style Selector="ListBox">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Foreground" Value="#D5DFEA" />
+    </Style>
+    <Style Selector="ListBoxItem">
+      <Setter Property="Padding" Value="10,8" />
+      <Setter Property="CornerRadius" Value="6" />
+      <Setter Property="Margin" Value="2,1" />
+      <Setter Property="Transitions">
+        <Transitions>
+          <BrushTransition Property="Background" Duration="0:0:0.13" />
+          <BrushTransition Property="BorderBrush" Duration="0:0:0.13" />
+        </Transitions>
+      </Setter>
+    </Style>
+    <Style Selector="ListBoxItem:selected">
+      <Setter Property="Background" Value="#263A51" />
+      <Setter Property="Foreground" Value="#FFFFFF" />
+    </Style>
+    <Style Selector="ListBoxItem:pointerover">
+      <Setter Property="Background" Value="#202E40" />
+    </Style>
+    <Style Selector="ListBoxItem:selected:pointerover">
+      <Setter Property="Background" Value="#2C4764" />
+    </Style>
+
+    <Style Selector="TabControl">
+      <Setter Property="Background" Value="#111923" />
+    </Style>
+    <Style Selector="TabItem">
+      <Setter Property="Background" Value="#182230" />
+      <Setter Property="Foreground" Value="#9EADC0" />
+      <Setter Property="Padding" Value="14,8" />
+      <Setter Property="Transitions">
+        <Transitions>
+          <BrushTransition Property="Background" Duration="0:0:0.14" />
+          <BrushTransition Property="Foreground" Duration="0:0:0.14" />
+        </Transitions>
+      </Setter>
+    </Style>
+    <Style Selector="TabItem:pointerover">
+      <Setter Property="Background" Value="#202E40" />
+      <Setter Property="Foreground" Value="#E8F0FA" />
+    </Style>
+    <Style Selector="TabItem:selected">
+      <Setter Property="Background" Value="#111923" />
+      <Setter Property="Foreground" Value="#FFFFFF" />
+      <Setter Property="BorderBrush" Value="#3B8DD2" />
+    </Style>
+
+    <Style Selector="GridSplitter">
+      <Setter Property="Background" Value="#253346" />
+      <Setter Property="Opacity" Value="0.8" />
+      <Setter Property="Transitions">
+        <Transitions>
+          <BrushTransition Property="Background" Duration="0:0:0.12" />
+          <DoubleTransition Property="Opacity" Duration="0:0:0.12" />
+        </Transitions>
+      </Setter>
+    </Style>
+    <Style Selector="GridSplitter:pointerover">
+      <Setter Property="Background" Value="#3B8DD2" />
+      <Setter Property="Opacity" Value="1" />
+    </Style>
+
+    <Style Selector="ToolTip">
+      <Setter Property="Background" Value="#202C3B" />
+      <Setter Property="Foreground" Value="#E8EEF6" />
+      <Setter Property="BorderBrush" Value="#3B4D63" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="Padding" Value="8,5" />
+    </Style>
+  </Application.Styles>
+</Application>

@@ -1,0 +1,124 @@
+name: Build and publish DewVPS Studio
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: dewvps-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  windows-release:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Install matching Velopack CLI
+        shell: pwsh
+        run: |
+          dotnet tool install --global vpk --version 1.2.161
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Add-Content -Path $env:GITHUB_PATH -Value (Join-Path $env:USERPROFILE '.dotnet\tools')
+
+      - name: Determine release version
+        id: version
+        shell: pwsh
+        run: |
+          $version = $env:GITHUB_REF_NAME.TrimStart('v')
+          if ($version -notmatch '^\d+\.\d+\.\d+([-.][0-9A-Za-z.-]+)?$') {
+            throw "Tag '$env:GITHUB_REF_NAME' must look like v0.4.0"
+          }
+          "value=$version" >> $env:GITHUB_OUTPUT
+
+      - name: Configure GitHub update source
+        shell: pwsh
+        run: |
+          $config = @{
+            GitHubRepositoryUrl = "https://github.com/$env:GITHUB_REPOSITORY"
+            IncludePrereleases = $false
+            CheckOnStartup = $true
+          } | ConvertTo-Json
+          Set-Content -Path .\src\VPSStudio\UpdateSource.json -Value $config -Encoding utf8
+
+      - name: Restore and publish self-contained Windows app
+        shell: pwsh
+        run: |
+          dotnet restore .\VPSStudio.sln
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          dotnet publish .\src\VPSStudio\VPSStudio.csproj -c Release -r win-x64 --self-contained true -p:Version=${{ steps.version.outputs.value }} -o .\publish\win-x64
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Create Velopack installer and update package
+        shell: pwsh
+        env:
+          WINDOWS_SIGNING_PFX_BASE64: ${{ secrets.WINDOWS_SIGNING_PFX_BASE64 }}
+          WINDOWS_SIGNING_PFX_PASSWORD: ${{ secrets.WINDOWS_SIGNING_PFX_PASSWORD }}
+        run: |
+          $packArgs = @(
+            'pack',
+            '--packId', 'DewwBit.DewVPSStudio',
+            '--packVersion', '${{ steps.version.outputs.value }}',
+            '--packDir', '.\publish\win-x64',
+            '--mainExe', 'DewVPSStudio.exe',
+            '--packTitle', 'DewVPS Studio',
+            '--icon', '.\src\VPSStudio\Assets\DewVPS.ico',
+            '--outputDir', '.\Releases'
+          )
+
+          $certificatePath = $null
+          try {
+            $hasCertificate = -not [string]::IsNullOrWhiteSpace($env:WINDOWS_SIGNING_PFX_BASE64)
+            $hasPassword = -not [string]::IsNullOrWhiteSpace($env:WINDOWS_SIGNING_PFX_PASSWORD)
+            if ($hasCertificate -xor $hasPassword) {
+              throw 'Both WINDOWS_SIGNING_PFX_BASE64 and WINDOWS_SIGNING_PFX_PASSWORD must be configured together.'
+            }
+            if ($hasCertificate -and $hasPassword) {
+              $sdkBin = Join-Path ${env:ProgramFiles(x86)} 'Windows Kits\10\bin'
+              $signTool = Get-ChildItem -Path $sdkBin -Filter 'signtool.exe' -Recurse -ErrorAction SilentlyContinue |
+                Where-Object { $_.FullName -match '\\x64\\signtool\.exe$' } |
+                Sort-Object FullName -Descending |
+                Select-Object -First 1
+              if (-not $signTool) { throw 'Windows SDK signtool.exe was not found on the runner.' }
+              $signToolDirectory = Split-Path $signTool.FullName
+              Add-Content -Path $env:GITHUB_PATH -Value $signToolDirectory
+              $env:PATH = "$signToolDirectory;$env:PATH"
+
+              $certificatePath = Join-Path $env:RUNNER_TEMP 'dewvps-codesign.pfx'
+              $certificateBytes = [Convert]::FromBase64String($env:WINDOWS_SIGNING_PFX_BASE64.Trim())
+              [System.IO.File]::WriteAllBytes($certificatePath, $certificateBytes)
+              $absoluteCertificatePath = (Resolve-Path $certificatePath).Path
+              $signParams = "/fd SHA256 /f `"$absoluteCertificatePath`" /p `"$($env:WINDOWS_SIGNING_PFX_PASSWORD)`" /tr http://timestamp.digicert.com /td SHA256"
+              $packArgs += @('--signParams', $signParams)
+              Write-Host 'Authenticode signing is configured for this release.'
+            }
+            else {
+              Write-Warning 'Signing secrets are not configured. This release will be unsigned.'
+            }
+
+            & vpk @packArgs
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+          finally {
+            if ($certificatePath -and (Test-Path $certificatePath)) {
+              Remove-Item -LiteralPath $certificatePath -Force
+            }
+          }
+
+      - name: Publish GitHub Release
+        shell: pwsh
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          vpk upload github --repoUrl "https://github.com/$env:GITHUB_REPOSITORY" --token $env:GITHUB_TOKEN --outputDir .\Releases --publish --releaseName "DewVPS Studio ${{ steps.version.outputs.value }}" --tag "$env:GITHUB_REF_NAME"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
