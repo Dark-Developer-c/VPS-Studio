@@ -49,14 +49,33 @@ public sealed class AppPreferencesStore
 
     private static void Normalize(AppPreferences preferences)
     {
-        preferences.Language = preferences.Language.Equals("ru", StringComparison.OrdinalIgnoreCase) ? "ru" : "en";
-        preferences.Theme = preferences.Theme.ToLowerInvariant() == "light" ? "light" : "dark";
-        preferences.Accent = preferences.Accent.ToLowerInvariant() switch
+        preferences.Language = string.Equals(preferences.Language ?? "en", "ru", StringComparison.OrdinalIgnoreCase) ? "ru" : "en";
+        preferences.Theme = (preferences.Theme ?? "dark").ToLowerInvariant() == "light" ? "light" : "dark";
+        preferences.Accent = (preferences.Accent ?? "blue").ToLowerInvariant() switch
         {
             "purple" => "purple",
             "teal" => "teal",
             "green" => "green",
             _ => "blue"
         };
+        preferences.EditorFontFamily = preferences.EditorFontFamily?.Trim() switch
+        {
+            "Consolas" => "Consolas",
+            "JetBrains Mono" => "JetBrains Mono",
+            "Fira Code" => "Fira Code",
+            "Cascadia Code" => "Cascadia Code",
+            _ => "Cascadia Code"
+        };
+        preferences.EditorFontSize = double.IsFinite(preferences.EditorFontSize)
+            ? Math.Clamp(preferences.EditorFontSize, 9, 28) : 13;
+        preferences.EditorTheme = preferences.EditorTheme?.ToLowerInvariant() switch
+        {
+            "light" => "light",
+            "midnight" => "midnight",
+            _ => "dark"
+        };
+        preferences.EditorTabSize = preferences.EditorTabSize switch { 2 or 4 or 8 => preferences.EditorTabSize, _ => 4 };
+        preferences.WindowWidth = double.IsFinite(preferences.WindowWidth) ? Math.Clamp(preferences.WindowWidth, 780, 3840) : 1480;
+        preferences.WindowHeight = double.IsFinite(preferences.WindowHeight) ? Math.Clamp(preferences.WindowHeight, 560, 2160) : 940;
     }
 }

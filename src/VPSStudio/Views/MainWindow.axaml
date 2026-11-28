@@ -4,7 +4,8 @@
         Title="DewVPS Studio"
         Icon="avares://DewVPSStudio/Assets/DewVPS.ico"
         Width="1480" Height="940"
-        MinWidth="1080" MinHeight="700"
+        MinWidth="780" MinHeight="560"
+        CanResize="True"
         WindowStartupLocation="CenterScreen">
   <Grid RowDefinitions="56,*,26" Background="{DynamicResource AppBackgroundBrush}">
     <!-- Application header -->
@@ -28,7 +29,7 @@
                        Foreground="{DynamicResource MutedTextBrush}" />
           </StackPanel>
           <Border Background="{DynamicResource ControlBackgroundBrush}" CornerRadius="10" Padding="8,3" Margin="4,0,0,0">
-            <TextBlock x:Name="AppVersionHeader" Text="v0.4.2" FontSize="10"
+            <TextBlock x:Name="AppVersionHeader" Text="v0.5.0" FontSize="10"
                        Foreground="{DynamicResource SecondaryTextBrush}" VerticalAlignment="Center" />
           </Border>
         </StackPanel>
@@ -77,11 +78,13 @@
               <Button x:Name="GoPathButton" Grid.Column="1" Classes="primary" Content="Go"
                       Margin="6,0,0,0" Padding="12,5" IsEnabled="False" />
             </Grid>
-            <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="10,0,10,9" Spacing="5">
-              <Button x:Name="NewFileButton" Content="＋ File" Padding="8,5" IsEnabled="False" />
-              <Button x:Name="NewFolderButton" Content="＋ Folder" Padding="8,5" IsEnabled="False" />
+            <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="10,0,10,9" Spacing="4">
+              <Button x:Name="NewFileButton" Content="＋ File" Padding="7,5" IsEnabled="False" />
+              <Button x:Name="NewFolderButton" Content="＋ Folder" Padding="7,5" IsEnabled="False" />
+              <Button x:Name="UploadButton" Content="↑" ToolTip.Tip="Upload files from this PC" Padding="8,5" IsEnabled="False" />
+              <Button x:Name="DownloadButton" Content="↓" ToolTip.Tip="Download selected file" Padding="8,5" IsEnabled="False" />
               <Button x:Name="DeleteRemoteButton" Classes="danger" Content="Delete"
-                      Padding="8,5" IsEnabled="False" />
+                      Padding="7,5" IsEnabled="False" />
             </StackPanel>
             <ListBox x:Name="RemoteFilesList" Grid.Row="2" Margin="7,0,7,10" />
           </Grid>
@@ -122,7 +125,7 @@
 
         <Border Grid.Row="2" Background="{DynamicResource TerminalBackgroundBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
                 CornerRadius="9" ClipToBounds="True">
-          <Grid RowDefinitions="40,*,39">
+          <Grid RowDefinitions="40,*,Auto">
             <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Background="{DynamicResource PanelHeaderBackgroundBrush}">
               <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Spacing="9" Margin="15,0">
                 <TextBlock Text="›_" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource AccentBorderBrush}" />
@@ -141,12 +144,17 @@
                      ScrollViewer.HorizontalScrollBarVisibility="Auto" BorderThickness="0" CornerRadius="0"
                      Background="{DynamicResource TerminalBackgroundBrush}" FontFamily="Cascadia Code,Consolas,monospace"
                      FontSize="12" Padding="15,9" />
-            <Grid Grid.Row="2" ColumnDefinitions="Auto,*" Margin="12,0,12,8">
+            <Grid Grid.Row="2" ColumnDefinitions="Auto,*,Auto" Margin="12,0,12,9" MinHeight="66">
               <TextBlock Text="❯" Foreground="{DynamicResource AccentBorderBrush}" FontSize="13"
-                         VerticalAlignment="Center" Margin="3,0,10,0" />
+                         VerticalAlignment="Top" Margin="3,10,10,0" />
               <TextBox x:Name="TerminalInput" Grid.Column="1"
-                       PlaceholderText="Connect to a server to enter commands…"
-                       IsEnabled="False" KeyDown="OnTerminalInputKeyDown" />
+                       PlaceholderText="Enter a command. Shift+Enter adds a line; Ctrl+Enter runs the script…"
+                       IsEnabled="False" AcceptsReturn="True" TextWrapping="Wrap"
+                       MinHeight="62" MaxHeight="110" VerticalContentAlignment="Top"
+                       KeyDown="OnTerminalInputKeyDown" />
+              <Button x:Name="ExecuteScriptButton" Grid.Column="2" Classes="primary"
+                      Content="Execute" Margin="8,0,0,0" Padding="13,7"
+                      VerticalAlignment="Center" IsEnabled="False" />
             </Grid>
           </Grid>
         </Border>
@@ -164,7 +172,7 @@
         <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="16" VerticalAlignment="Center">
           <TextBlock Text="SSH · SFTP" FontSize="10" Foreground="#D8EDFF" />
           <TextBlock Text="UTF-8" FontSize="10" Foreground="#D8EDFF" />
-          <TextBlock x:Name="AppVersionStatus" Text="DewVPS Studio 0.4.2"
+          <TextBlock x:Name="AppVersionStatus" Text="DewVPS Studio 0.5.0"
                      FontSize="10" Foreground="#D8EDFF" />
         </StackPanel>
       </Grid>
