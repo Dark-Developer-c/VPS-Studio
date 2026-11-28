@@ -9,7 +9,12 @@ $publish = Join-Path $root 'publish\win-x64'
 $releases = Join-Path $root 'Releases'
 $icon = Join-Path $root 'src\VPSStudio\Assets\DewVPS.ico'
 $configPath = Join-Path $root 'src\VPSStudio\UpdateSource.json'
-$version = '0.4.1'
+[xml]$projectXml = Get-Content -LiteralPath $project -Raw
+$versionNode = $projectXml.Project.PropertyGroup.Version
+if ([string]::IsNullOrWhiteSpace($versionNode)) {
+    throw 'The Version property was not found in VPSStudio.csproj.'
+}
+$version = $versionNode.Trim()
 $velopackVersion = '1.2.161'
 
 if (-not (Get-Command dotnet -ErrorAction SilentlyContinue)) {
@@ -24,6 +29,7 @@ $settings = @{
     GitHubRepositoryUrl = $GitHubRepositoryUrl.TrimEnd('/')
     IncludePrereleases = $false
     CheckOnStartup = $true
+    CheckTimeoutSeconds = 12
 }
 $settings | ConvertTo-Json | Set-Content -Path $configPath -Encoding utf8
 

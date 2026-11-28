@@ -24,19 +24,27 @@ The script creates `Releases\Setup.exe` and the Velopack package assets. It does
 
 ## Publish an update
 
-Commit and push the source to the official repository. Then create and push a new semantic version tag. The current compatibility hotfix release is `v0.4.1`:
+For the prepared 0.4.2 release, first verify that the tag does not already exist. From PowerShell in the repository root:
+
+```powershell
+git fetch --tags origin
+git ls-remote --tags origin "refs/tags/v0.4.2"
+```
+
+If the last command returns no output, commit and push the source, then create the tag:
 
 ```powershell
 git add .
-git commit -m "Prepare DewVPS Studio 0.4.1 hotfix"
-git push origin main
-git tag v0.4.1
-git push origin v0.4.1
+git status
+git commit -m "Release DewVPS Studio 0.4.2"
+git push origin HEAD
+git tag -a v0.4.2 -m "DewVPS Studio 0.4.2"
+git push origin v0.4.2
 ```
 
-The `Build and publish DewVPS Studio` GitHub Actions workflow builds the self-contained Windows x64 app, packages it with Velopack and publishes a GitHub Release. Future versions should use a new tag such as `v0.4.2` or `v0.5.0`; never reuse an existing release tag.
+The `Build and publish DewVPS Studio` GitHub Actions workflow builds the self-contained Windows x64 app, packages it with Velopack and publishes a GitHub Release. Never reuse an existing release tag; the next release after 0.4.2 should use a new version such as `v0.4.3`.
 
-The `Validate DewVPS Studio` workflow runs restore/build validation on pushes and pull requests to `main`/`master`.
+The `Validate DewVPS Studio` workflow runs restore/build validation on pushes and pull requests to `Main`, `main` or `master`. The release workflow is triggered by tags matching `v*`.
 
 ## Optional Authenticode signing with a PFX certificate
 
@@ -64,3 +72,15 @@ SignPath Foundation advertises free code signing for qualifying open-source proj
 ## SmartScreen expectations
 
 A valid signature identifies the publisher and lets reputation accumulate across releases, but does not guarantee that the first download will be warning-free. Microsoft says SmartScreen reputation depends on both publisher reputation and file reputation; new signed releases can still receive an initial warning. Unsigned releases have to build reputation separately for each file hash.
+
+
+## 0.4.2 updater behavior
+
+The application performs a single check per launch. It first queries the public GitHub `releases/latest` API with a 12-second timeout. If the latest stable tag is not newer than the installed version, the UI reports that the application is up to date and returns without asking Velopack to enumerate the update feed. There is no polling or retry timer. If the GitHub request times out, the check ends and the app continues normally. When a newer tag is found, Velopack validates the release feed and downloads the package. `CheckTimeoutSeconds` in `src/VPSStudio/UpdateSource.json` may be set from 5 to 30 seconds.
+
+## 0.4.2 preferences
+
+- Interface language: English or Russian.
+- Application appearance: Dark or Light. Open editor tabs switch between TextMate Dark+ and Light+ as well.
+- Accent color: Blue, Purple, Teal or Green.
+- Preferences are saved in `%APPDATA%\DewVPS Studio\preferences.json`, separate from server profiles and DPAPI-encrypted credentials.

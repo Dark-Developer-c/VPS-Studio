@@ -1,5 +1,6 @@
 ﻿{
     "IncludePrereleases":  false,
+    "CheckTimeoutSeconds":  12,
     "CheckOnStartup":  true,
     "GitHubRepositoryUrl":  "https://github.com/Dark-Developer-c/VPS-Studio"
 }

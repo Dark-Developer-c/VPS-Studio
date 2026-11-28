@@ -6,9 +6,9 @@
         Width="1480" Height="940"
         MinWidth="1080" MinHeight="700"
         WindowStartupLocation="CenterScreen">
-  <Grid RowDefinitions="56,*,26" Background="#101720">
+  <Grid RowDefinitions="56,*,26" Background="{DynamicResource AppBackgroundBrush}">
     <!-- Application header -->
-    <Border Grid.Row="0" Background="#141D29" BorderBrush="#29384B" BorderThickness="0,0,0,1">
+    <Border Grid.Row="0" Background="{DynamicResource HeaderBackgroundBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1">
       <Grid ColumnDefinitions="Auto,*,Auto" Margin="16,0">
         <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Spacing="10">
           <Border Width="30" Height="30" CornerRadius="8">
@@ -23,13 +23,13 @@
           </Border>
           <StackPanel VerticalAlignment="Center" Spacing="0">
             <TextBlock Text="DewVPS Studio" FontSize="14" FontWeight="SemiBold"
-                       Foreground="#F2F6FC" />
+                       Foreground="{DynamicResource PrimaryTextBrush}" />
             <TextBlock Text="REMOTE WORKSPACE" FontSize="8" FontWeight="Bold"
-                       Foreground="#8194AC" />
+                       Foreground="{DynamicResource MutedTextBrush}" />
           </StackPanel>
-          <Border Background="#202E40" CornerRadius="10" Padding="8,3" Margin="4,0,0,0">
-            <TextBlock x:Name="AppVersionHeader" Text="Preview 0.4.1" FontSize="10"
-                       Foreground="#AFC6E0" VerticalAlignment="Center" />
+          <Border Background="{DynamicResource ControlBackgroundBrush}" CornerRadius="10" Padding="8,3" Margin="4,0,0,0">
+            <TextBlock x:Name="AppVersionHeader" Text="v0.4.2" FontSize="10"
+                       Foreground="{DynamicResource SecondaryTextBrush}" VerticalAlignment="Center" />
           </Border>
         </StackPanel>
 
@@ -38,16 +38,17 @@
           <Border Width="7" Height="7" CornerRadius="4" Background="#64748B"
                   VerticalAlignment="Center" />
           <TextBlock Text="SSH WORKSPACE" FontSize="10" FontWeight="Bold"
-                     Foreground="#8FA2B9" VerticalAlignment="Center" />
+                     Foreground="{DynamicResource MutedTextBrush}" VerticalAlignment="Center" />
           <TextBlock Text="/" Foreground="#51647C" VerticalAlignment="Center" />
           <TextBlock x:Name="HeaderConnectionName" Text="No server selected"
-                     FontSize="11" Foreground="#D2DFED" VerticalAlignment="Center" />
+                     FontSize="11" Foreground="{DynamicResource SecondaryTextBrush}" VerticalAlignment="Center" />
         </StackPanel>
 
         <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Spacing="8">
           <Button x:Name="AddServerButton" Content="＋  Add server" />
           <Button x:Name="ConnectButton" Classes="primary" Content="↗  Connect" IsEnabled="False" />
           <Button x:Name="DisconnectButton" Classes="quiet" Content="Disconnect" IsEnabled="False" />
+          <Button x:Name="SettingsButton" Classes="quiet" Content="⚙  Settings" ToolTip.Tip="Preferences" />
         </StackPanel>
       </Grid>
     </Border>
@@ -55,7 +56,7 @@
     <!-- Main workspace -->
     <Grid Grid.Row="1" ColumnDefinitions="310,5,*" Margin="8,8,8,7">
       <!-- Explorer -->
-      <Border Grid.Column="0" Background="#151F2B" BorderBrush="#29384B" BorderThickness="1"
+      <Border Grid.Column="0" Background="{DynamicResource PanelBackgroundBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
               CornerRadius="9" ClipToBounds="True">
         <Grid RowDefinitions="Auto,*,Auto,Auto,*">
           <Grid Grid.Row="0" Margin="14,14,12,8" ColumnDefinitions="*,Auto">
@@ -64,7 +65,7 @@
                     Padding="7,3" FontSize="15" MinWidth="30" />
           </Grid>
           <ListBox x:Name="ServerList" Grid.Row="1" Margin="7,0,7,10" />
-          <Border Grid.Row="2" Height="1" Background="#29384B" Margin="12,0" />
+          <Border Grid.Row="2" Height="1" Background="{DynamicResource BorderBrush}" Margin="12,0" />
           <Grid Grid.Row="3" Margin="14,12,12,8" ColumnDefinitions="*,Auto">
             <TextBlock Text="REMOTE FILES" Classes="sectionTitle" VerticalAlignment="Center" />
             <Button x:Name="RefreshFilesButton" Grid.Column="1" Classes="quiet" Content="⟳"
@@ -88,18 +89,18 @@
       </Border>
 
       <!-- Resizable explorer splitter -->
-      <GridSplitter Grid.Column="1" Width="5" Background="#253346"
+      <GridSplitter Grid.Column="1" Width="5" Background="{DynamicResource BorderBrush}"
                     ResizeDirection="Columns" ResizeBehavior="PreviousAndNext" ShowsPreview="True" />
 
       <!-- Editor + terminal -->
       <Grid Grid.Column="2" RowDefinitions="*,5,238" Margin="7,0,0,0">
-        <Border Grid.Row="0" Background="#111923" BorderBrush="#29384B" BorderThickness="1"
+        <Border Grid.Row="0" Background="{DynamicResource EditorBackgroundBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
                 CornerRadius="9" ClipToBounds="True">
           <Grid RowDefinitions="42,*">
-            <Border Grid.Row="0" Background="#172230" BorderBrush="#29384B" BorderThickness="0,0,0,1">
+            <Border Grid.Row="0" Background="{DynamicResource PanelHeaderBackgroundBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1">
               <Grid ColumnDefinitions="*,Auto">
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Spacing="8" Margin="15,0">
-                  <Border Width="6" Height="6" CornerRadius="3" Background="#4D9BD8" />
+                  <Border Width="6" Height="6" CornerRadius="3" Background="{DynamicResource AccentBorderBrush}" />
                   <TextBlock Text="EDITOR" Classes="sectionTitle" VerticalAlignment="Center" />
                 </StackPanel>
                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center"
@@ -116,20 +117,20 @@
           </Grid>
         </Border>
 
-        <GridSplitter Grid.Row="1" Height="5" Background="#253346"
+        <GridSplitter Grid.Row="1" Height="5" Background="{DynamicResource BorderBrush}"
                       ResizeDirection="Rows" ResizeBehavior="PreviousAndNext" ShowsPreview="True" />
 
-        <Border Grid.Row="2" Background="#131C27" BorderBrush="#29384B" BorderThickness="1"
+        <Border Grid.Row="2" Background="{DynamicResource TerminalBackgroundBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
                 CornerRadius="9" ClipToBounds="True">
           <Grid RowDefinitions="40,*,39">
-            <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Background="#172230">
+            <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Background="{DynamicResource PanelHeaderBackgroundBrush}">
               <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Spacing="9" Margin="15,0">
-                <TextBlock Text="›_" FontSize="15" FontWeight="Bold" Foreground="#67B8F2" />
-                <TextBlock Text="TERMINAL" Classes="sectionTitle" Foreground="#C6D5E6"
+                <TextBlock Text="›_" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource AccentBorderBrush}" />
+                <TextBlock Text="TERMINAL" Classes="sectionTitle" Foreground="{DynamicResource SecondaryTextBrush}"
                            VerticalAlignment="Center" />
-                <Border Background="#202F40" CornerRadius="8" Padding="7,2">
+                <Border Background="{DynamicResource ControlBackgroundBrush}" CornerRadius="8" Padding="7,2">
                   <TextBlock x:Name="TerminalSessionLabel" Text="No active SSH session" FontSize="9"
-                             Foreground="#A9BCD1" VerticalAlignment="Center" />
+                             Foreground="{DynamicResource MutedTextBrush}" VerticalAlignment="Center" />
                 </Border>
               </StackPanel>
               <Button x:Name="ClearTerminalButton" Grid.Column="1" Classes="quiet" Content="Clear"
@@ -138,10 +139,10 @@
             <TextBox x:Name="TerminalOutput" Grid.Row="1" IsReadOnly="True" AcceptsReturn="True"
                      TextWrapping="NoWrap" ScrollViewer.VerticalScrollBarVisibility="Auto"
                      ScrollViewer.HorizontalScrollBarVisibility="Auto" BorderThickness="0" CornerRadius="0"
-                     Background="#131C27" FontFamily="Cascadia Code,Consolas,monospace"
+                     Background="{DynamicResource TerminalBackgroundBrush}" FontFamily="Cascadia Code,Consolas,monospace"
                      FontSize="12" Padding="15,9" />
             <Grid Grid.Row="2" ColumnDefinitions="Auto,*" Margin="12,0,12,8">
-              <TextBlock Text="❯" Foreground="#67B8F2" FontSize="13"
+              <TextBlock Text="❯" Foreground="{DynamicResource AccentBorderBrush}" FontSize="13"
                          VerticalAlignment="Center" Margin="3,0,10,0" />
               <TextBox x:Name="TerminalInput" Grid.Column="1"
                        PlaceholderText="Connect to a server to enter commands…"
@@ -153,7 +154,7 @@
     </Grid>
 
     <!-- Status bar -->
-    <Border Grid.Row="2" Background="#1E5F93">
+    <Border Grid.Row="2" Background="{DynamicResource StatusBarBrush}">
       <Grid ColumnDefinitions="*,Auto" Margin="12,0">
         <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
           <Border Width="6" Height="6" CornerRadius="3" Background="#B8E5FF" />
@@ -163,7 +164,7 @@
         <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="16" VerticalAlignment="Center">
           <TextBlock Text="SSH · SFTP" FontSize="10" Foreground="#D8EDFF" />
           <TextBlock Text="UTF-8" FontSize="10" Foreground="#D8EDFF" />
-          <TextBlock x:Name="AppVersionStatus" Text="DewVPS Studio 0.4.1"
+          <TextBlock x:Name="AppVersionStatus" Text="DewVPS Studio 0.4.2"
                      FontSize="10" Foreground="#D8EDFF" />
         </StackPanel>
       </Grid>

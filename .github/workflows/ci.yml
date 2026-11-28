@@ -2,9 +2,9 @@ name: Validate DewVPS Studio
 
 on:
   push:
-    branches: [main, master]
+    branches: [Main, main, master]
   pull_request:
-    branches: [main, master]
+    branches: [Main, main, master]
 
 permissions:
   contents: read

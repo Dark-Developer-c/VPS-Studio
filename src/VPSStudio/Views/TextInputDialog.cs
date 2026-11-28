@@ -4,6 +4,8 @@ using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
 
+using VPSStudio.Services;
+
 namespace VPSStudio.Views;
 
 public sealed class TextInputDialog : Window
@@ -12,14 +14,14 @@ public sealed class TextInputDialog : Window
 
     private TextInputDialog(string title, string prompt, string initialValue)
     {
-        Title = title;
+        Title = UiLocalization.T(title);
         Width = 480;
         Height = 190;
         MinWidth = 420;
         CanResize = false;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
-        Background = Brush.Parse("#252526");
-        Foreground = Brush.Parse("#D4D4D4");
+        Background = ThemeManager.DialogBackground;
+        Foreground = ThemeManager.PrimaryText;
 
         var root = new Grid
         {
@@ -30,16 +32,16 @@ public sealed class TextInputDialog : Window
 
         root.Children.Add(new TextBlock
         {
-            Text = prompt,
+            Text = UiLocalization.T(prompt),
             FontSize = 13,
-            Foreground = Brush.Parse("#D4D4D4"),
+            Foreground = ThemeManager.PrimaryText,
             TextWrapping = TextWrapping.Wrap
         });
 
         _input = new TextBox
         {
             Text = initialValue,
-            PlaceholderText = "Name",
+            PlaceholderText = UiLocalization.T("Name"),
             FontSize = 13
         };
         Grid.SetRow(_input, 1);
@@ -53,9 +55,9 @@ public sealed class TextInputDialog : Window
         };
         Grid.SetRow(buttons, 3);
 
-        var cancel = new Button { Content = "Cancel", MinWidth = 90 };
+        var cancel = new Button { Content = UiLocalization.T("Cancel"), MinWidth = 90 };
         cancel.Click += (_, _) => Close(null);
-        var create = new Button { Content = "Create", MinWidth = 100, Classes = { "primary" } };
+        var create = new Button { Content = UiLocalization.T("Create"), MinWidth = 100, Classes = { "primary" } };
         create.Click += (_, _) => Close(_input.Text?.Trim());
         buttons.Children.Add(cancel);
         buttons.Children.Add(create);

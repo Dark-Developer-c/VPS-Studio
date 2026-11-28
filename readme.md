@@ -2,7 +2,7 @@
 
 A Windows desktop workspace for managing VPS servers over SSH/SFTP, editing remote text files, and running shell commands.
 
-**Current version:** 0.4.1 preview  
+**Current version:** 0.4.2 preview  
 **Target OS:** Windows 10 (22H2) / Windows 11  
 **Target framework:** .NET 10  
 **UI framework:** Avalonia 12  
@@ -16,10 +16,13 @@ A Windows desktop workspace for managing VPS servers over SSH/SFTP, editing remo
 - Browse remote directories over SFTP.
 - Create remote text files and folders; delete remote files and empty folders after confirmation.
 - Open remote text files in multiple editor tabs.
-- Edit files with line numbers, VS Code Dark+ syntax highlighting via TextMate grammars for supported extensions, rectangular selection, undo/redo, standard text selection and clipboard shortcuts.
+- Edit files with line numbers, VS Code-compatible Dark+ / Light+ syntax highlighting via TextMate grammars for supported extensions, rectangular selection, undo/redo, standard text selection and clipboard shortcuts.
 - Save changes directly to the remote file with `Ctrl+S`.
 - Run shell commands through an SSH pseudo-terminal using the terminal input row.
 - Close the active editor tab with `Ctrl+W`.
+- Customize the application with Dark / Light appearance and Blue / Purple / Teal / Green accents.
+- Switch the interface between English and Russian; preferences persist across restarts.
+- Run a single bounded GitHub update check at startup. When the latest release is not newer, the app displays an up-to-date status and ends the check without polling or retrying.
 
 The editor accepts text files regardless of their filename extension. Binary data is deliberately not loaded into the text editor, because doing so could corrupt it. UTF-8, UTF-8 with BOM, UTF-16 LE/BE and UTF-32 LE/BE are detected; other valid byte sequences fall back to Latin-1. Existing line endings are preserved when saving.
 
@@ -72,6 +75,12 @@ Encrypted credential blobs are stored separately under:
 Windows DPAPI uses `DataProtectionScope.CurrentUser`. A secret is intended to be decrypted only by the same Windows user profile on the same machine. Do not copy the encrypted secret folder to another PC expecting it to work. The server address and connection metadata are stored in `servers.json`; passwords and key passphrases are not.
 
 If "Remember credentials" is unchecked in the Add Server dialog, the secret is kept only in the current app process and is lost when DewVPS Studio closes.
+
+## Preferences and update checks in 0.4.2
+
+Open **Settings** from the top bar to choose the interface language (English / Russian), application theme (Dark / Light), and accent color (Blue / Purple / Teal / Green). The code editor switches between TextMate Dark+ and Light+ alongside the application theme. Preferences are stored in `%APPDATA%\DewVPS Studio\preferences.json`; they are kept separate from server profiles and DPAPI-encrypted credentials.
+
+The installed build performs one GitHub latest-release metadata check per launch, with a default 12-second timeout. If the stable release tag is the same as or older than the installed version, it reports that the app is up to date and returns immediately without starting a Velopack feed request. There is no timer, polling loop, or automatic retry. If GitHub is unreachable or the check times out, the app continues working normally.
 
 ## Current limitations
 
@@ -178,7 +187,7 @@ git tag v0.4.0
 git push origin v0.4.0
 ```
 
-GitHub Actions will build a self-contained `win-x64` application, create the Velopack `Setup.exe` and update package, then publish the GitHub Release. Each later version must use a new semantic version tag (for example `v0.4.2`). See `docs/RELEASES_AND_SIGNING.md` for signing setup.
+GitHub Actions will build a self-contained `win-x64` application, create the Velopack `Setup.exe` and update package, then publish the GitHub Release. For this source state, publish the annotated tag `v0.4.2` after confirming it does not already exist. The next release must use a higher version, such as `v0.4.3`. See `docs/RELEASES_AND_SIGNING.md` for signing setup.
 
 #### Package locally without publishing
 
@@ -213,3 +222,17 @@ The script creates `Releases\Setup.exe`. It does not publish to GitHub; publishi
 
 - Removed the unsupported `TextBlock.CharacterSpacing` setter from the section-title theme style.
 - Bumped the application and local Velopack package version to 0.4.1.
+
+
+## 0.4.2 — preferences, Russian UI and bounded update checks
+
+- Added a Preferences dialog accessible from the top bar.
+- Added persistent language selection (English / Russian).
+- Added live appearance customization with Dark / Light themes and Blue / Purple / Teal / Green accent colors. Palette resources use Avalonia DynamicResource so the main workspace updates without restarting.
+- Preferences are stored separately in `%APPDATA%\DewVPS Studio\preferences.json`; server profiles and DPAPI secrets remain untouched.
+- Added a one-check-per-launch updater flow. A completed check that finds no update displays an up-to-date status and returns; it does not poll or retry in a loop.
+- Added a bounded GitHub latest-release preflight with a configurable 12-second timeout. If the published tag is not newer than the installed app, the Velopack feed is not queried.
+- The update-check timeout is configurable in `UpdateSource.json` (`CheckTimeoutSeconds`, 5–30 seconds).
+- Updated the local Windows package script to read the package version from the project file instead of a hard-coded version.
+
+For this source state, publish the annotated tag `v0.4.2` only after confirming that it is not already present. The `release.yml` workflow builds the signed (when certificate secrets exist) Velopack package and publishes the GitHub Release. The following release must use a higher version, such as `v0.4.3`.

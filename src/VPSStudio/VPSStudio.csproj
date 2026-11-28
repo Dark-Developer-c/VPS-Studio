@@ -9,7 +9,7 @@
     <ApplicationIcon>Assets\DewVPS.ico</ApplicationIcon>
     <RootNamespace>VPSStudio</RootNamespace>
     <AssemblyName>DewVPSStudio</AssemblyName>
-    <Version>0.4.1</Version>
+    <Version>0.4.2</Version>
     <Company>DewwBit</Company>
     <Product>DewVPS Studio</Product>
     <Description>DewVPS Studio is a Windows workspace for secure SSH connections, SFTP file management, remote editing and VPS administration.</Description>

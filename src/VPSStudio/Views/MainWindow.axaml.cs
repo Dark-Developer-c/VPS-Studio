@@ -24,12 +24,14 @@ public partial class MainWindow : Window
     private readonly ObservableCollection<ServerProfile> _profiles = new();
     private readonly Dictionary<Guid, ServerSecret> _sessionSecrets = new();
     private readonly Dictionary<TextEditor, DocumentState> _documents = new();
-    private readonly Dictionary<TextEditor, object> _textMateInstallations = new();
+    private readonly Dictionary<TextEditor, Action<bool>> _textMateThemeActions = new();
     private SshSession? _session;
     private ServerProfile? _selectedProfile;
     private CancellationTokenSource? _shellCancellation;
     private bool _isRefreshingProfiles;
     private readonly UpdateService _updateService = new();
+    private readonly AppPreferencesStore _preferencesStore = new();
+    private AppPreferences _preferences = new();
     private bool _updateCheckStarted;
     private string? _connectedProfileName;
 
@@ -47,9 +49,12 @@ public partial class MainWindow : Window
     {
         _profileStore = profileStore;
         _secretStore = secretStore;
+        _preferences = _preferencesStore.Load();
+        UiLocalization.SetLanguage(_preferences.Language);
+        ThemeManager.Apply(_preferences);
         InitializeComponent();
-        var appVersion = Assembly.GetEntryAssembly()?.GetName().Version?.ToString(3) ?? "0.4.1";
-        AppVersionHeader.Text = $"Preview {appVersion}";
+        var appVersion = Assembly.GetEntryAssembly()?.GetName().Version?.ToString(3) ?? "0.4.2";
+        AppVersionHeader.Text = $"v{appVersion}";
         AppVersionStatus.Text = $"DewVPS Studio {appVersion}";
 
         AddServerButton.Click += OnAddServerClick;
@@ -66,6 +71,7 @@ public partial class MainWindow : Window
         FormatButton.Click += OnFormatDocumentClick;
         CloseTabButton.Click += OnCloseTabClick;
         ClearTerminalButton.Click += (_, _) => TerminalOutput.Clear();
+        SettingsButton.Click += OnSettingsClick;
         ServerList.SelectionChanged += OnServerSelectionChanged;
         RemoteFilesList.DoubleTapped += OnRemoteFilesDoubleTapped;
         RemoteFilesList.KeyDown += OnRemoteFilesKeyDown;
@@ -75,6 +81,7 @@ public partial class MainWindow : Window
         Opened += (sender, args) => { _ = CheckForUpdatesOnStartupAsync(); };
 
         AddWelcomeTab();
+        UiLocalization.Apply(this);
         _ = LoadProfilesAsync();
     }
 
@@ -108,13 +115,13 @@ public partial class MainWindow : Window
                 Text = profile.Name,
                 FontSize = 12,
                 FontWeight = FontWeight.SemiBold,
-                Foreground = Brush.Parse("#E5EDF7")
+                Foreground = ThemeManager.PrimaryText
             });
             itemContent.Children.Add(new TextBlock
             {
                 Text = $"{profile.Username}@{profile.Host}:{profile.Port}",
                 FontSize = 10,
-                Foreground = Brush.Parse("#8EA2B9")
+                Foreground = ThemeManager.MutedText
             });
             ServerList.Items.Add(new ListBoxItem { Content = itemContent, Tag = profile });
         }
@@ -136,7 +143,7 @@ public partial class MainWindow : Window
         _selectedProfile = (ServerList.SelectedItem as ListBoxItem)?.Tag as ServerProfile;
         HeaderConnectionName.Text = _session is not null
             ? $"{_connectedProfileName} · connected"
-            : _selectedProfile?.Name ?? "No server selected";
+            : _selectedProfile?.Name ?? UiLocalization.T("No server selected");
         ConnectButton.IsEnabled = _selectedProfile is not null && _session is null;
     }
 
@@ -337,7 +344,7 @@ public partial class MainWindow : Window
         RemoteFilesList.Items.Clear();
         RemotePathBox.Text = "/";
         UpdateRemoteFileActions();
-        TerminalSessionLabel.Text = "No active SSH session";
+        TerminalSessionLabel.Text = UiLocalization.T("No active SSH session");
         AppendTerminalText("\r\n[connection] Disconnected.\r\n");
     }
 
@@ -351,9 +358,11 @@ public partial class MainWindow : Window
         NewFolderButton.IsEnabled = connected;
         UpdateRemoteFileActions();
         TerminalInput.IsEnabled = connected;
-        TerminalInput.PlaceholderText = connected ? "Type a shell command and press Enter…" : "Connect to a server to enter commands…";
-        TerminalSessionLabel.Text = connected ? $"{_selectedProfile?.Username}@{_selectedProfile?.Host}" : "No active SSH session";
-        HeaderConnectionName.Text = connected ? $"{_connectedProfileName} · connected" : _selectedProfile?.Name ?? "No server selected";
+        TerminalInput.PlaceholderText = UiLocalization.T(connected ? "Type a shell command and press Enter…" : "Connect to a server to enter commands…");
+        TerminalSessionLabel.Text = connected ? $"{_selectedProfile?.Username}@{_selectedProfile?.Host}" : UiLocalization.T("No active SSH session");
+        HeaderConnectionName.Text = connected
+            ? UiLocalization.T($"{_connectedProfileName} · connected")
+            : _selectedProfile?.Name ?? UiLocalization.T("No server selected");
         ServerList.IsEnabled = !connected;
         AddServerButton.IsEnabled = !connected;
         AddServerSmallButton.IsEnabled = !connected;
@@ -577,6 +586,8 @@ public partial class MainWindow : Window
 
     private async Task CheckForUpdatesOnStartupAsync()
     {
+        // Exactly one update check per process launch. A null result is a completed,
+        // successful check with no update; it is not a request to retry in a loop.
         if (_updateCheckStarted)
             return;
         _updateCheckStarted = true;
@@ -586,7 +597,11 @@ public partial class MainWindow : Window
             var downloaded = await _updateService.CheckAndDownloadAsync(message =>
                 Dispatcher.UIThread.Post(() => SetStatus(message)));
             if (downloaded is null)
+            {
+                // UpdateService reports the precise terminal state (up-to-date, timeout,
+                // not installed, or updates disabled) through the status callback.
                 return;
+            }
 
             var restart = await MessageDialog.ConfirmAsync(this, "DewVPS Studio update ready",
                 $"Version {downloaded.Version} has been downloaded and verified.\n\nRestart DewVPS Studio now to install the update? If you choose later, the prepared update will be applied on the next launch.",
@@ -604,6 +619,46 @@ public partial class MainWindow : Window
         {
             WriteUpdateLog(ex);
             SetStatus("Update check unavailable — continuing normally");
+        }
+    }
+
+    private void ApplyEditorThemeToOpenDocuments()
+    {
+        var isLight = ThemeManager.IsLight;
+        foreach (var pair in _documents)
+        {
+            var editor = pair.Key;
+            editor.Background = Brush.Parse(isLight ? "#FFFFFF" : "#1E1E1E");
+            editor.Foreground = Brush.Parse(isLight ? "#1E2937" : "#D4D4D4");
+            editor.LineNumbersForeground = Brush.Parse(isLight ? "#788494" : "#858585");
+
+            if (_textMateThemeActions.TryGetValue(editor, out var changeTheme))
+            {
+                try { changeTheme(isLight); }
+                catch { /* Keep the editor usable with its current theme if TextMate fails. */ }
+            }
+        }
+    }
+
+    private async void OnSettingsClick(object? sender, RoutedEventArgs e)
+    {
+        var updated = await SettingsDialog.ShowAsync(this, _preferences);
+        if (updated is null)
+            return;
+
+        try
+        {
+            _preferencesStore.Save(updated);
+            _preferences = updated;
+            UiLocalization.SetLanguage(_preferences.Language);
+            ThemeManager.Apply(_preferences);
+            ApplyEditorThemeToOpenDocuments();
+            UiLocalization.Apply(this);
+            SetStatus("Settings saved");
+        }
+        catch (Exception ex)
+        {
+            await MessageDialog.ShowAsync(this, "Could not save settings", ex.Message);
         }
     }
 
@@ -679,8 +734,9 @@ public partial class MainWindow : Window
                 ShowLineNumbers = true,
                 FontFamily = new FontFamily("Cascadia Code, Consolas, monospace"),
                 FontSize = 13,
-                Background = Brush.Parse("#1E1E1E"),
-                Foreground = Brush.Parse("#D4D4D4"),
+                LineNumbersForeground = Brush.Parse(ThemeManager.IsLight ? "#788494" : "#858585"),
+                Background = Brush.Parse(ThemeManager.IsLight ? "#FFFFFF" : "#1E1E1E"),
+                Foreground = Brush.Parse(ThemeManager.IsLight ? "#1E2937" : "#D4D4D4"),
                 WordWrap = false,
                 HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto,
                 VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto
@@ -691,7 +747,8 @@ public partial class MainWindow : Window
 
             try
             {
-                var registryOptions = new RegistryOptions(ThemeName.DarkPlus);
+                var initialTheme = ThemeManager.IsLight ? ThemeName.LightPlus : ThemeName.DarkPlus;
+                var registryOptions = new RegistryOptions(initialTheme);
                 var installation = editor.InstallTextMate(registryOptions);
                 var language = registryOptions.GetLanguageByExtension(Path.GetExtension(entry.Name));
                 if (language is not null)
@@ -699,7 +756,8 @@ public partial class MainWindow : Window
                     var scope = registryOptions.GetScopeByLanguageId(language.Id);
                     installation.SetGrammar(scope);
                 }
-                _textMateInstallations[editor] = installation;
+                _textMateThemeActions[editor] = isLight =>
+                    installation.SetTheme(registryOptions.LoadTheme(isLight ? ThemeName.LightPlus : ThemeName.DarkPlus));
             }
             catch
             {
@@ -814,7 +872,7 @@ public partial class MainWindow : Window
         if (tab.Content is TextEditor editor)
         {
             _documents.Remove(editor);
-            _textMateInstallations.Remove(editor);
+            _textMateThemeActions.Remove(editor);
         }
         EditorTabs.Items.Remove(tab);
         if (EditorTabs.Items.Count == 0)
@@ -872,33 +930,33 @@ public partial class MainWindow : Window
         };
         content.Children.Add(new TextBlock
         {
-            Text = "DewVPS Studio",
+            Text = UiLocalization.T("DewVPS Studio"),
             FontSize = 30,
             FontWeight = FontWeight.SemiBold,
-            Foreground = Brush.Parse("#F0F5FB"),
+            Foreground = ThemeManager.PrimaryText,
             HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Center
         });
         content.Children.Add(new TextBlock
         {
-            Text = "Your servers. Your files. Your control.",
+            Text = UiLocalization.T("Your servers. Your files. Your control."),
             FontSize = 14,
-            Foreground = Brush.Parse("#8EA2B9"),
+            Foreground = ThemeManager.SecondaryText,
             HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Center
         });
         var shortcuts = new TextBlock
         {
-            Text = "Add a server from the top bar, select it in the explorer and connect.\n\n" +
+            Text = UiLocalization.T("Add a server from the top bar, select it in the explorer and connect.\n\n" +
                    "Once connected, browse remote files, double-click a text file to edit it,\n" +
                    "and use the terminal panel to run commands.\n\n" +
-                   "Ctrl + S   Save remote file\nCtrl + W   Close active tab\nCtrl + A   Select all text in the editor",
+                   "Ctrl + S   Save remote file\nCtrl + W   Close active tab\nCtrl + A   Select all text in the editor"),
             FontSize = 12,
             LineHeight = 21,
-            Foreground = Brush.Parse("#A0A0A0"),
+            Foreground = ThemeManager.MutedText,
             TextAlignment = TextAlignment.Center,
             TextWrapping = TextWrapping.Wrap
         };
         content.Children.Add(shortcuts);
-        EditorTabs.Items.Add(new TabItem { Header = "Welcome", Content = content });
+        EditorTabs.Items.Add(new TabItem { Header = UiLocalization.T("Welcome"), Content = content });
         EditorTabs.SelectedIndex = 0;
     }
 
@@ -909,5 +967,5 @@ public partial class MainWindow : Window
         return index <= 0 ? "/" : trimmed[..index];
     }
 
-    private void SetStatus(string message) => StatusText.Text = message;
+    private void SetStatus(string message) => StatusText.Text = UiLocalization.T(message);
 }

@@ -3,21 +3,23 @@ using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
 
+using VPSStudio.Services;
+
 namespace VPSStudio.Views;
 
 public sealed class MessageDialog : Window
 {
     private MessageDialog(string title, string message, bool confirm, string acceptLabel = "Continue")
     {
-        Title = title;
+        Title = UiLocalization.T(title);
         Width = 560;
         Height = confirm ? 300 : 250;
         MinWidth = 480;
         MaxWidth = 700;
         CanResize = false;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
-        Background = Brush.Parse("#252526");
-        Foreground = Brush.Parse("#D4D4D4");
+        Background = ThemeManager.DialogBackground;
+        Foreground = ThemeManager.PrimaryText;
 
         var root = new Grid
         {
@@ -27,7 +29,7 @@ public sealed class MessageDialog : Window
 
         var text = new TextBlock
         {
-            Text = message,
+            Text = UiLocalization.T(message),
             TextWrapping = TextWrapping.Wrap,
             FontSize = 13,
             LineHeight = 19,
@@ -42,13 +44,13 @@ public sealed class MessageDialog : Window
             Spacing = 8
         };
         Grid.SetRow(buttons, 1);
-        var cancel = new Button { Content = confirm ? "Cancel" : "Close", MinWidth = 90 };
+        var cancel = new Button { Content = UiLocalization.T(confirm ? "Cancel" : "Close"), MinWidth = 90 };
         cancel.Click += (_, _) => Close(false);
         buttons.Children.Add(cancel);
 
         if (confirm)
         {
-            var accept = new Button { Content = acceptLabel, MinWidth = 130, Classes = { "primary" } };
+            var accept = new Button { Content = UiLocalization.T(acceptLabel), MinWidth = 130, Classes = { "primary" } };
             accept.Click += (_, _) => Close(true);
             buttons.Children.Add(accept);
         }
