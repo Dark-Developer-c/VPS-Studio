@@ -11,10 +11,65 @@ public static class UiLocalization
         new Dictionary<string, string>(StringComparer.Ordinal)
         {
             ["DewVPS Studio"] = "DewVPS Studio",
+            ["↗  Connect selected server"] = "↗  Подключить выбранный сервер",
+            ["Home"] = "Главная",
+            ["Upload"] = "Загрузить",
+            ["Download"] = "Скачать",
+            ["Execute"] = "Выполнить",
+            ["Enter a command. Shift+Enter adds a line; Ctrl+Enter runs the script…"] = "Введите команду. Shift+Enter — новая строка; Ctrl+Enter — выполнить скрипт…",
+            ["Select files to upload"] = "Выберите файлы для загрузки",
+            ["Save downloaded file"] = "Сохранить скачанный файл",
+            ["Overwrite remote file?"] = "Перезаписать удалённый файл?",
+            ["Overwrite"] = "Перезаписать",
+            ["Upload failed"] = "Не удалось загрузить файл",
+            ["Download failed"] = "Не удалось скачать файл",
+            ["Upload files from this PC"] = "Загрузить файлы с этого компьютера",
+            ["Download selected file"] = "Скачать выбранный файл",
+            ["GETTING STARTED"] = "НАЧАЛО РАБОТЫ",
+            ["SSH CONNECTIONS"] = "SSH-ПОДКЛЮЧЕНИЯ",
+            ["SFTP FILES"] = "ФАЙЛЫ SFTP",
+            ["CODE & TERMINAL"] = "КОД И ТЕРМИНАЛ",
+            ["A focused workspace for secure server access, remote files and code."] = "Рабочее пространство для безопасного доступа к серверам, удалённым файлам и коду.",
+            ["Manage saved VPS profiles and connect securely with passwords or SSH keys."] = "Управляйте сохранёнными профилями VPS и безопасно подключайтесь по паролю или SSH-ключу.",
+            ["Browse remote directories, upload and download files, and edit text directly on the server."] = "Просматривайте удалённые каталоги, загружайте и скачивайте файлы, редактируйте текст прямо на сервере.",
+            ["Work in a syntax-highlighted editor and run single or multi-line shell scripts."] = "Работайте в редакторе с подсветкой синтаксиса и запускайте однострочные команды и многострочные скрипты.",
+            ["Add a server, select its profile in the left panel and connect. Double-click remote files to open them in the editor. Use the terminal to run commands or multi-line scripts. Drag the panel dividers to customize your workspace."] = "Добавьте сервер, выберите его профиль на левой панели и подключитесь. Дважды щёлкните удалённый файл, чтобы открыть его в редакторе. Используйте терминал для команд и многострочных скриптов. Перетаскивайте разделители панелей, чтобы настроить рабочее пространство.",
+            ["Connect to VPS"] = "Подключиться к VPS",
+            ["Connect selected server"] = "Подключить выбранный сервер",
+            ["Customize the workspace, code editor and update settings."] = "Настройте рабочее пространство, редактор кода и параметры обновлений.",
+            ["General"] = "Общие",
+            ["Code Format"] = "Форматирование кода",
+            ["Updates"] = "Обновления",
+            ["Editor appearance and formatting defaults"] = "Внешний вид редактора и параметры форматирования",
+            ["Font family"] = "Семейство шрифтов",
+            ["Font size"] = "Размер шрифта",
+            ["Editor color theme"] = "Цветовая тема редактора",
+            ["Tab width"] = "Размер отступа Tab",
+            ["Insert spaces when pressing Tab"] = "Вставлять пробелы при нажатии Tab",
+            ["Show line numbers"] = "Показывать номера строк",
+            ["Wrap long lines"] = "Переносить длинные строки",
+            ["Preview"] = "Предпросмотр",
+            ["Dark+"] = "Тёмная+",
+            ["Light+"] = "Светлая+",
+            ["Midnight Blue"] = "Полуночный синий",
+            ["Application updates"] = "Обновления приложения",
+            ["Installed version"] = "Установленная версия",
+            ["Updates are distributed through the official GitHub Releases page. Automatic update checks run once when the application starts."] = "Обновления публикуются на официальной странице GitHub Releases. Автоматическая проверка выполняется один раз при запуске приложения.",
+            ["Check for updates now"] = "Проверить обновления",
+            ["Release history"] = "История выпусков",
+            ["Loading release history…"] = "Загрузка истории выпусков…",
+            ["Could not load release history"] = "Не удалось загрузить историю выпусков",
+            ["No published releases were found."] = "Опубликованные выпуски не найдены.",
+            ["Recent releases from GitHub"] = "Последние выпуски на GitHub",
+            ["Open release"] = "Открыть выпуск",
+            ["Refresh release list"] = "Обновить список выпусков",
+            ["Published"] = "Опубликован",
+            ["Shift+Enter adds a line; Ctrl+Enter runs the script."] = "Shift+Enter — новая строка; Ctrl+Enter — выполнить скрипт.",
+            ["View release history on GitHub"] = "История выпусков на GitHub",
+            ["An update check is already running"] = "Проверка обновлений уже выполняется",
             ["REMOTE WORKSPACE"] = "УДАЛЁННАЯ РАБОЧАЯ СРЕДА",
             ["SSH WORKSPACE"] = "SSH-ПОДКЛЮЧЕНИЕ",
             ["No server selected"] = "Сервер не выбран",
-            ["＋  Add server"] = "＋  Добавить сервер",
             ["↗  Connect"] = "↗  Подключить",
             ["Disconnect"] = "Отключить",
             ["Settings"] = "Настройки",
@@ -36,7 +91,6 @@ public static class UiLocalization
             ["Connect to a server to enter commands…"] = "Подключитесь к серверу, чтобы вводить команды…",
             ["Type a shell command and press Enter…"] = "Введите команду и нажмите Enter…",
             ["Ready"] = "Готово",
-            ["Welcome"] = "Добро пожаловать",
             ["Your servers. Your files. Your control."] = "Ваши серверы. Ваши файлы. Ваш контроль.",
             ["Add a server from the top bar, select it in the explorer and connect.\n\n" +
              "Once connected, browse remote files, double-click a text file to edit it,\n" +
@@ -46,7 +100,6 @@ public static class UiLocalization
                 "После подключения просматривайте удалённые файлы, открывайте текстовые файлы двойным щелчком\n" +
                 "и выполняйте команды в панели терминала.\n\n" +
                 "Ctrl + S   Сохранить удалённый файл\nCtrl + W   Закрыть активную вкладку\nCtrl + A   Выделить весь текст в редакторе",
-            ["Preferences"] = "Параметры",
             ["Customize the appearance and language of DewVPS Studio."] = "Настройте внешний вид и язык DewVPS Studio.",
             ["Interface language"] = "Язык интерфейса",
             ["Appearance"] = "Тема оформления",
@@ -210,6 +263,14 @@ public static class UiLocalization
                 return "Загрузка DewVPS Studio " + value["Downloading DewVPS Studio ".Length..];
             if (value.StartsWith("Downloading update: ", StringComparison.Ordinal))
                 return "Загрузка обновления: " + value["Downloading update: ".Length..];
+            if (value.StartsWith("Uploading ", StringComparison.Ordinal))
+                return "Загрузка на сервер: " + value["Uploading ".Length..];
+            if (value.StartsWith("Uploaded ", StringComparison.Ordinal))
+                return "Загружено на сервер: " + value["Uploaded ".Length..];
+            if (value.StartsWith("Downloading ", StringComparison.Ordinal))
+                return "Скачивание с сервера: " + value["Downloading ".Length..];
+            if (value.StartsWith("Downloaded ", StringComparison.Ordinal))
+                return "Скачано с сервера: " + value["Downloaded ".Length..];
             if (value.StartsWith("Enter the name of the new file in ", StringComparison.Ordinal))
                 return "Введите имя нового файла в " + value["Enter the name of the new file in ".Length..];
             if (value.StartsWith("Enter the name of the new folder in ", StringComparison.Ordinal))

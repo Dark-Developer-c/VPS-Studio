@@ -142,7 +142,14 @@ public sealed class SshSession : IDisposable
         if (_shell is null || !_shell.CanWrite)
             throw new InvalidOperationException("The terminal is not connected.");
 
-        var bytes = Encoding.UTF8.GetBytes(input + "\r");
+        // ShellStream is a PTY stream: normalize pasted Windows/Unix line endings to
+        // carriage returns so multi-line shell scripts are interpreted as successive lines.
+        var normalized = input.Replace("\r\n", "\n", StringComparison.Ordinal)
+            .Replace('\r', '\n')
+            .Replace("\n", "\r", StringComparison.Ordinal);
+        if (!normalized.EndsWith('\r'))
+            normalized += "\r";
+        var bytes = Encoding.UTF8.GetBytes(normalized);
         await _shell.WriteAsync(bytes.AsMemory(), cancellationToken);
         await _shell.FlushAsync(cancellationToken);
     }

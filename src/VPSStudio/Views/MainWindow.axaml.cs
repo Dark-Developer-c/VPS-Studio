@@ -7,6 +7,7 @@ using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Interactivity;
 using Avalonia.Media;
+using Avalonia.Platform.Storage;
 using Avalonia.Threading;
 using AvaloniaEdit;
 using AvaloniaEdit.Highlighting;
@@ -33,7 +34,31 @@ public partial class MainWindow : Window
     private readonly AppPreferencesStore _preferencesStore = new();
     private AppPreferences _preferences = new();
     private bool _updateCheckStarted;
+    private bool _updateCheckInProgress;
     private string? _connectedProfileName;
+    private DispatcherTimer? _greetingTimer;
+    private TextBlock? _greetingText;
+    private int _greetingIndex;
+
+    private static readonly string[] InternationalGreetings =
+    {
+        "Вас приветствует DewwBit!",
+        "Welcome to DewwBit!",
+        "Willkommen bei DewwBit!",
+        "Bienvenue chez DewwBit !",
+        "¡Te damos la bienvenida a DewwBit!",
+        "Boas-vindas à DewwBit!",
+        "Benvenuto su DewwBit!",
+        "Witamy w DewwBit!",
+        "Вас вітає DewwBit!",
+        "欢迎来到 DewwBit！",
+        "DewwBitへようこそ！",
+        "DewwBit에 오신 것을 환영합니다!",
+        "DewwBit'e hoş geldiniz!",
+        "مرحبًا بكم في DewwBit!",
+        "DewwBit में आपका स्वागत है!",
+        "Welkom bij DewwBit!"
+    };
 
     private static readonly Regex AnsiEscapeRegex = new(
         @"\x1B(?:\[[0-?]*[ -/]*[@-~]|\][^\x07]*(?:\x07|\x1B\\))",
@@ -53,7 +78,9 @@ public partial class MainWindow : Window
         UiLocalization.SetLanguage(_preferences.Language);
         ThemeManager.Apply(_preferences);
         InitializeComponent();
-        var appVersion = Assembly.GetEntryAssembly()?.GetName().Version?.ToString(3) ?? "0.4.2";
+        Width = Math.Clamp(_preferences.WindowWidth, MinWidth, 3840);
+        Height = Math.Clamp(_preferences.WindowHeight, MinHeight, 2160);
+        var appVersion = Assembly.GetEntryAssembly()?.GetName().Version?.ToString(3) ?? "0.5.0";
         AppVersionHeader.Text = $"v{appVersion}";
         AppVersionStatus.Text = $"DewVPS Studio {appVersion}";
 
@@ -64,6 +91,8 @@ public partial class MainWindow : Window
         RefreshFilesButton.Click += OnRefreshFilesClick;
         NewFileButton.Click += async (_, _) => await CreateRemoteEntryAsync(isDirectory: false);
         NewFolderButton.Click += async (_, _) => await CreateRemoteEntryAsync(isDirectory: true);
+        UploadButton.Click += async (_, _) => await UploadFilesAsync();
+        DownloadButton.Click += async (_, _) => await DownloadSelectedRemoteFileAsync();
         DeleteRemoteButton.Click += async (_, _) => await DeleteSelectedRemoteEntryAsync();
         RemoteFilesList.SelectionChanged += (_, _) => UpdateRemoteFileActions();
         GoPathButton.Click += OnGoPathClick;
@@ -71,16 +100,27 @@ public partial class MainWindow : Window
         FormatButton.Click += OnFormatDocumentClick;
         CloseTabButton.Click += OnCloseTabClick;
         ClearTerminalButton.Click += (_, _) => TerminalOutput.Clear();
+        ExecuteScriptButton.Click += async (_, _) => await ExecuteTerminalInputAsync();
         SettingsButton.Click += OnSettingsClick;
         ServerList.SelectionChanged += OnServerSelectionChanged;
         RemoteFilesList.DoubleTapped += OnRemoteFilesDoubleTapped;
         RemoteFilesList.KeyDown += OnRemoteFilesKeyDown;
         EditorTabs.SelectionChanged += OnEditorTabSelectionChanged;
         KeyDown += OnWindowKeyDown;
-        Closed += (_, _) => DisconnectSession();
+        Closed += (_, _) =>
+        {
+            if (WindowState == Avalonia.Controls.WindowState.Normal)
+            {
+                _preferences.WindowWidth = Width;
+                _preferences.WindowHeight = Height;
+                try { _preferencesStore.Save(_preferences); } catch { /* Window close must remain reliable. */ }
+            }
+            _greetingTimer?.Stop();
+            DisconnectSession();
+        };
         Opened += (sender, args) => { _ = CheckForUpdatesOnStartupAsync(); };
 
-        AddWelcomeTab();
+        AddHomeTab();
         UiLocalization.Apply(this);
         _ = LoadProfilesAsync();
     }
@@ -291,9 +331,19 @@ public partial class MainWindow : Window
         if (e.Key != Key.Enter)
             return;
 
+        var hasMultipleLines = (TerminalInput.Text ?? string.Empty).Contains('\n');
+        var shouldExecute = e.KeyModifiers.HasFlag(KeyModifiers.Control) ||
+                            (!e.KeyModifiers.HasFlag(KeyModifiers.Shift) && !hasMultipleLines);
+        if (!shouldExecute)
+            return; // Enter inserts a newline while editing a multi-line command/script.
+
         e.Handled = true;
+        await ExecuteTerminalInputAsync();
+    }
+
+    private async Task ExecuteTerminalInputAsync()
+    {
         var command = TerminalInput.Text ?? string.Empty;
-        TerminalInput.Clear();
         if (string.IsNullOrWhiteSpace(command))
             return;
         if (_session is null)
@@ -302,13 +352,21 @@ public partial class MainWindow : Window
             return;
         }
 
+        ExecuteScriptButton.IsEnabled = false;
         try
         {
             await _session.SendShellInputAsync(command);
+            TerminalInput.Clear();
         }
         catch (Exception ex)
         {
+            // Preserve the text so the user can retry after a transient SSH error.
             AppendTerminalText($"\r\n[terminal send error] {ex.Message}\r\n");
+        }
+        finally
+        {
+            ExecuteScriptButton.IsEnabled = _session is not null;
+            TerminalInput.Focus();
         }
     }
 
@@ -358,7 +416,10 @@ public partial class MainWindow : Window
         NewFolderButton.IsEnabled = connected;
         UpdateRemoteFileActions();
         TerminalInput.IsEnabled = connected;
-        TerminalInput.PlaceholderText = UiLocalization.T(connected ? "Type a shell command and press Enter…" : "Connect to a server to enter commands…");
+        ExecuteScriptButton.IsEnabled = connected;
+        TerminalInput.PlaceholderText = UiLocalization.T(connected
+            ? "Enter a command. Shift+Enter adds a line; Ctrl+Enter runs the script…"
+            : "Connect to a server to enter commands…");
         TerminalSessionLabel.Text = connected ? $"{_selectedProfile?.Username}@{_selectedProfile?.Host}" : UiLocalization.T("No active SSH session");
         HeaderConnectionName.Text = connected
             ? UiLocalization.T($"{_connectedProfileName} · connected")
@@ -464,6 +525,8 @@ public partial class MainWindow : Window
         var selectedEntry = (RemoteFilesList.SelectedItem as ListBoxItem)?.Tag as RemoteEntry;
         var canManage = _session is not null;
         DeleteRemoteButton.IsEnabled = canManage && selectedEntry is not null && selectedEntry.Name != "..";
+        DownloadButton.IsEnabled = canManage && selectedEntry is not null && !selectedEntry.IsDirectory && selectedEntry.Name != "..";
+        UploadButton.IsEnabled = canManage;
         NewFileButton.IsEnabled = canManage;
         NewFolderButton.IsEnabled = canManage;
     }
@@ -533,6 +596,105 @@ public partial class MainWindow : Window
         }
     }
 
+    private async Task UploadFilesAsync()
+    {
+        if (_session is null)
+            return;
+
+        try
+        {
+            var files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+            {
+                Title = UiLocalization.T("Select files to upload"),
+                AllowMultiple = true
+            });
+            if (files.Count == 0)
+                return;
+
+            var directory = NormalizeRemoteDirectory(RemotePathBox.Text);
+            var activeSession = _session;
+            foreach (var file in files)
+            {
+                var remotePath = CombineRemotePath(directory, file.Name);
+                var exists = await Task.Run(() => activeSession.Sftp.Exists(remotePath));
+                if (exists)
+                {
+                    var overwrite = await MessageDialog.ConfirmAsync(this, "Overwrite remote file?",
+                        $"A file named '{file.Name}' already exists in {directory}. Replace it?", "Overwrite");
+                    if (!overwrite)
+                        continue;
+                }
+
+                using var input = await file.OpenReadAsync();
+                var total = input.CanSeek ? input.Length : -1;
+                SetStatus($"Uploading {file.Name}…");
+                await Task.Run(() => activeSession.Sftp.UploadFile(input, remotePath, true, uploaded =>
+                {
+                    if (total > 0)
+                    {
+                        var percent = Math.Clamp((int)(uploaded * 100UL / (ulong)total), 0, 100);
+                        Dispatcher.UIThread.Post(() => SetStatus($"Uploading {file.Name}: {percent}%"));
+                    }
+                }));
+                SetStatus($"Uploaded {file.Name}");
+            }
+
+            await RefreshRemoteFilesAsync(directory);
+        }
+        catch (Exception ex)
+        {
+            await MessageDialog.ShowAsync(this, "Upload failed", ex.Message);
+            SetStatus("Upload failed");
+        }
+    }
+
+    private async Task DownloadSelectedRemoteFileAsync()
+    {
+        if (_session is null || RemoteFilesList.SelectedItem is not ListBoxItem item || item.Tag is not RemoteEntry entry || entry.IsDirectory || entry.Name == "..")
+            return;
+
+        try
+        {
+            var destination = await StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
+            {
+                Title = UiLocalization.T("Save downloaded file"),
+                SuggestedFileName = entry.Name
+            });
+            if (destination is null)
+                return;
+
+            var activeSession = _session;
+            using var output = await destination.OpenWriteAsync();
+            var total = entry.Size;
+            SetStatus($"Downloading {entry.Name}…");
+            await Task.Run(() => activeSession.Sftp.DownloadFile(entry.FullPath, output, downloaded =>
+            {
+                if (total > 0)
+                {
+                    var percent = Math.Clamp((int)(downloaded * 100UL / (ulong)total), 0, 100);
+                    Dispatcher.UIThread.Post(() => SetStatus($"Downloading {entry.Name}: {percent}%"));
+                }
+            }));
+            await output.FlushAsync();
+            SetStatus($"Downloaded {entry.Name}");
+        }
+        catch (Exception ex)
+        {
+            await MessageDialog.ShowAsync(this, "Download failed", ex.Message);
+            SetStatus("Download failed");
+        }
+    }
+
+    private static string NormalizeRemoteDirectory(string? path)
+    {
+        var value = string.IsNullOrWhiteSpace(path) ? "/" : path.Trim();
+        if (!value.StartsWith('/')) value = "/" + value;
+        return value.Length > 1 ? value.TrimEnd('/') : value;
+    }
+
+    private static string CombineRemotePath(string directory, string fileName)
+        => directory == "/" ? "/" + fileName : directory + "/" + fileName;
+
     private async Task DeleteSelectedRemoteEntryAsync()
     {
         if (_session is null || RemoteFilesList.SelectedItem is not ListBoxItem item || item.Tag is not RemoteEntry entry)
@@ -586,33 +748,43 @@ public partial class MainWindow : Window
 
     private async Task CheckForUpdatesOnStartupAsync()
     {
-        // Exactly one update check per process launch. A null result is a completed,
-        // successful check with no update; it is not a request to retry in a loop.
+        // Exactly one startup check per process. Manual checks from Preferences are explicit user actions.
         if (_updateCheckStarted)
             return;
         _updateCheckStarted = true;
+        await PerformUpdateCheckAsync();
+    }
 
+    private async Task CheckForUpdatesManuallyAsync()
+    {
+        if (_updateCheckInProgress)
+        {
+            SetStatus("An update check is already running");
+            return;
+        }
+        await PerformUpdateCheckAsync();
+    }
+
+    private async Task PerformUpdateCheckAsync()
+    {
+        if (_updateCheckInProgress)
+            return;
+        _updateCheckInProgress = true;
         try
         {
             var downloaded = await _updateService.CheckAndDownloadAsync(message =>
                 Dispatcher.UIThread.Post(() => SetStatus(message)));
             if (downloaded is null)
-            {
-                // UpdateService reports the precise terminal state (up-to-date, timeout,
-                // not installed, or updates disabled) through the status callback.
                 return;
-            }
 
             var restart = await MessageDialog.ConfirmAsync(this, "DewVPS Studio update ready",
                 $"Version {downloaded.Version} has been downloaded and verified.\n\nRestart DewVPS Studio now to install the update? If you choose later, the prepared update will be applied on the next launch.",
                 "Restart and update");
-
             if (restart)
             {
                 downloaded.Manager.ApplyUpdatesAndRestart(downloaded.Info.TargetFullRelease);
                 return;
             }
-
             SetStatus($"Update {downloaded.Version} ready — will apply next launch");
         }
         catch (Exception ex)
@@ -620,21 +792,39 @@ public partial class MainWindow : Window
             WriteUpdateLog(ex);
             SetStatus("Update check unavailable — continuing normally");
         }
+        finally
+        {
+            _updateCheckInProgress = false;
+        }
     }
+
+    private (string Background, string Foreground, string LineNumbers, bool IsLight) GetEditorPalette()
+        => _preferences.EditorTheme switch
+        {
+            "light" => ("#FFFFFF", "#1E2937", "#788494", true),
+            "midnight" => ("#0B1420", "#DCE7F5", "#60748C", false),
+            _ => ("#1E1E1E", "#D4D4D4", "#858585", false)
+        };
 
     private void ApplyEditorThemeToOpenDocuments()
     {
-        var isLight = ThemeManager.IsLight;
+        var palette = GetEditorPalette();
         foreach (var pair in _documents)
         {
             var editor = pair.Key;
-            editor.Background = Brush.Parse(isLight ? "#FFFFFF" : "#1E1E1E");
-            editor.Foreground = Brush.Parse(isLight ? "#1E2937" : "#D4D4D4");
-            editor.LineNumbersForeground = Brush.Parse(isLight ? "#788494" : "#858585");
+            editor.Background = Brush.Parse(palette.Background);
+            editor.Foreground = Brush.Parse(palette.Foreground);
+            editor.LineNumbersForeground = Brush.Parse(palette.LineNumbers);
+            editor.FontFamily = new FontFamily(_preferences.EditorFontFamily);
+            editor.FontSize = _preferences.EditorFontSize;
+            editor.ShowLineNumbers = _preferences.EditorShowLineNumbers;
+            editor.WordWrap = _preferences.EditorWordWrap;
+            editor.Options.IndentationSize = _preferences.EditorTabSize;
+            editor.Options.ConvertTabsToSpaces = _preferences.EditorUseSpaces;
 
             if (_textMateThemeActions.TryGetValue(editor, out var changeTheme))
             {
-                try { changeTheme(isLight); }
+                try { changeTheme(palette.IsLight); }
                 catch { /* Keep the editor usable with its current theme if TextMate fails. */ }
             }
         }
@@ -642,18 +832,28 @@ public partial class MainWindow : Window
 
     private async void OnSettingsClick(object? sender, RoutedEventArgs e)
     {
-        var updated = await SettingsDialog.ShowAsync(this, _preferences);
+        var appVersion = Assembly.GetEntryAssembly()?.GetName().Version?.ToString(3) ?? "0.5.0";
+        var updated = await SettingsDialog.ShowAsync(this, _preferences, appVersion, CheckForUpdatesManuallyAsync);
         if (updated is null)
             return;
 
         try
         {
             _preferencesStore.Save(updated);
+            var refreshHome = !string.Equals(_preferences.Language, updated.Language, StringComparison.OrdinalIgnoreCase)
+                              || !string.Equals(_preferences.Theme, updated.Theme, StringComparison.OrdinalIgnoreCase);
+            var selectedTab = EditorTabs.SelectedItem;
             _preferences = updated;
             UiLocalization.SetLanguage(_preferences.Language);
             ThemeManager.Apply(_preferences);
             ApplyEditorThemeToOpenDocuments();
             UiLocalization.Apply(this);
+            if (refreshHome)
+            {
+                AddHomeTab();
+                if (selectedTab is TabItem previousTab && EditorTabs.Items.Contains(previousTab))
+                    EditorTabs.SelectedItem = previousTab;
+            }
             SetStatus("Settings saved");
         }
         catch (Exception ex)
@@ -728,26 +928,27 @@ public partial class MainWindow : Window
                 return;
             }
 
+            var editorPalette = GetEditorPalette();
             var editor = new TextEditor
             {
                 Text = decoded.Text,
-                ShowLineNumbers = true,
-                FontFamily = new FontFamily("Cascadia Code, Consolas, monospace"),
-                FontSize = 13,
-                LineNumbersForeground = Brush.Parse(ThemeManager.IsLight ? "#788494" : "#858585"),
-                Background = Brush.Parse(ThemeManager.IsLight ? "#FFFFFF" : "#1E1E1E"),
-                Foreground = Brush.Parse(ThemeManager.IsLight ? "#1E2937" : "#D4D4D4"),
-                WordWrap = false,
+                ShowLineNumbers = _preferences.EditorShowLineNumbers,
+                FontFamily = new FontFamily(_preferences.EditorFontFamily),
+                FontSize = _preferences.EditorFontSize,
+                LineNumbersForeground = Brush.Parse(editorPalette.LineNumbers),
+                Background = Brush.Parse(editorPalette.Background),
+                Foreground = Brush.Parse(editorPalette.Foreground),
+                WordWrap = _preferences.EditorWordWrap,
                 HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto,
                 VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto
             };
-            editor.Options.IndentationSize = 4;
-            editor.Options.ConvertTabsToSpaces = true;
+            editor.Options.IndentationSize = _preferences.EditorTabSize;
+            editor.Options.ConvertTabsToSpaces = _preferences.EditorUseSpaces;
             editor.Options.EnableRectangularSelection = true;
 
             try
             {
-                var initialTheme = ThemeManager.IsLight ? ThemeName.LightPlus : ThemeName.DarkPlus;
+                var initialTheme = editorPalette.IsLight ? ThemeName.LightPlus : ThemeName.DarkPlus;
                 var registryOptions = new RegistryOptions(initialTheme);
                 var installation = editor.InstallTextMate(registryOptions);
                 var language = registryOptions.GetLanguageByExtension(Path.GetExtension(entry.Name));
@@ -876,7 +1077,7 @@ public partial class MainWindow : Window
         }
         EditorTabs.Items.Remove(tab);
         if (EditorTabs.Items.Count == 0)
-            AddWelcomeTab();
+            AddHomeTab();
         UpdateEditorActions();
     }
 
@@ -919,45 +1120,143 @@ public partial class MainWindow : Window
         return header;
     }
 
-    private void AddWelcomeTab()
+    private void AddHomeTab()
     {
-        var content = new StackPanel
+        var root = new StackPanel { Spacing = 22, Margin = new Thickness(30), HorizontalAlignment = HorizontalAlignment.Stretch };
+        var hero = new Border
         {
-            Spacing = 12,
-            HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Center,
-            VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center,
-            Width = 500
+            CornerRadius = new CornerRadius(18),
+            Padding = new Thickness(34, 30),
+            BorderThickness = new Thickness(1),
+            BorderBrush = Brush.Parse("#31577C"),
+            Background = new LinearGradientBrush
+            {
+                StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative),
+                EndPoint = new RelativePoint(1, 1, RelativeUnit.Relative),
+                GradientStops = new GradientStops
+                {
+                    new GradientStop(Color.Parse("#173B5E"), 0),
+                    new GradientStop(Color.Parse("#17283D"), 0.58),
+                    new GradientStop(Color.Parse("#1B2434"), 1)
+                }
+            }
         };
-        content.Children.Add(new TextBlock
+        var heroContent = new StackPanel { Spacing = 13, HorizontalAlignment = HorizontalAlignment.Center };
+        var brand = new Border
         {
-            Text = UiLocalization.T("DewVPS Studio"),
-            FontSize = 30,
-            FontWeight = FontWeight.SemiBold,
-            Foreground = ThemeManager.PrimaryText,
-            HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Center
-        });
-        content.Children.Add(new TextBlock
-        {
-            Text = UiLocalization.T("Your servers. Your files. Your control."),
-            FontSize = 14,
-            Foreground = ThemeManager.SecondaryText,
-            HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Center
-        });
-        var shortcuts = new TextBlock
-        {
-            Text = UiLocalization.T("Add a server from the top bar, select it in the explorer and connect.\n\n" +
-                   "Once connected, browse remote files, double-click a text file to edit it,\n" +
-                   "and use the terminal panel to run commands.\n\n" +
-                   "Ctrl + S   Save remote file\nCtrl + W   Close active tab\nCtrl + A   Select all text in the editor"),
-            FontSize = 12,
-            LineHeight = 21,
-            Foreground = ThemeManager.MutedText,
-            TextAlignment = TextAlignment.Center,
-            TextWrapping = TextWrapping.Wrap
+            Width = 62, Height = 62, CornerRadius = new CornerRadius(17),
+            Background = new LinearGradientBrush
+            {
+                StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative),
+                EndPoint = new RelativePoint(1, 1, RelativeUnit.Relative),
+                GradientStops = new GradientStops
+                {
+                    new GradientStop(Color.Parse("#55B6FF"), 0),
+                    new GradientStop(Color.Parse("#1F5E9D"), 1)
+                }
+            },
+            Child = new TextBlock { Text = "D", FontSize = 36, FontWeight = FontWeight.Bold, Foreground = Brushes.White,
+                HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center }
         };
-        content.Children.Add(shortcuts);
-        EditorTabs.Items.Add(new TabItem { Header = UiLocalization.T("Welcome"), Content = content });
-        EditorTabs.SelectedIndex = 0;
+        heroContent.Children.Add(brand);
+        heroContent.Children.Add(new TextBlock
+        {
+            Text = "DewVPS Studio", FontSize = 28, FontWeight = FontWeight.Bold,
+            Foreground = Brushes.White, HorizontalAlignment = HorizontalAlignment.Center
+        });
+        _greetingText = new TextBlock
+        {
+            Text = InternationalGreetings[0], FontSize = 19, FontWeight = FontWeight.SemiBold,
+            Foreground = Brush.Parse("#9BD3FF"), HorizontalAlignment = HorizontalAlignment.Center,
+            Classes = { "heroGreeting" }
+        };
+        heroContent.Children.Add(_greetingText);
+        heroContent.Children.Add(new TextBlock
+        {
+            Text = UiLocalization.T("A focused workspace for secure server access, remote files and code."),
+            FontSize = 13, Foreground = Brush.Parse("#D0DFED"), TextWrapping = TextWrapping.Wrap,
+            TextAlignment = TextAlignment.Center, MaxWidth = 680, HorizontalAlignment = HorizontalAlignment.Center
+        });
+        var actions = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, Spacing = 10, Margin = new Thickness(0, 9, 0, 0) };
+        var add = new Button { Content = UiLocalization.T("＋  Add server"), Classes = { "primary" }, Padding = new Thickness(16, 9) };
+        add.Click += OnAddServerClick;
+        var connect = new Button { Content = UiLocalization.T("↗  Connect selected server"), Padding = new Thickness(16, 9) };
+        connect.Click += async (_, _) =>
+        {
+            if (_selectedProfile is null && _profiles.Count > 0)
+            {
+                ServerList.SelectedIndex = 0;
+                _selectedProfile = _profiles[0];
+                ConnectButton.IsEnabled = true;
+            }
+            await ConnectSelectedAsync();
+        };
+        actions.Children.Add(add);
+        actions.Children.Add(connect);
+        heroContent.Children.Add(actions);
+        hero.Child = heroContent;
+        root.Children.Add(hero);
+
+        var features = new Grid { ColumnDefinitions = new ColumnDefinitions("*,*,*") };
+        features.Children.Add(CreateHomeFeature("SSH CONNECTIONS", "Manage saved VPS profiles and connect securely with passwords or SSH keys.", "◈"));
+        var files = CreateHomeFeature("SFTP FILES", "Browse remote directories, upload and download files, and edit text directly on the server.", "▤");
+        files.Margin = new Thickness(5, 0);
+        Grid.SetColumn(files, 1); features.Children.Add(files);
+        var code = CreateHomeFeature("CODE & TERMINAL", "Work in a syntax-highlighted editor and run single or multi-line shell scripts.", "›_");
+        code.Margin = new Thickness(5, 0, 0, 0);
+        features.Children.Add(code); Grid.SetColumn(code, 2);
+        root.Children.Add(features);
+
+        var quick = new StackPanel { Spacing = 7, Margin = new Thickness(2, 0) };
+        quick.Children.Add(new TextBlock { Text = UiLocalization.T("GETTING STARTED"), FontSize = 10, FontWeight = FontWeight.Bold, Foreground = ThemeManager.MutedText });
+        quick.Children.Add(new TextBlock
+        {
+            Text = UiLocalization.T("Add a server, select its profile in the left panel and connect. Double-click remote files to open them in the editor. Use the terminal to run commands or multi-line scripts. Drag the panel dividers to customize your workspace."),
+            FontSize = 12, LineHeight = 20, Foreground = ThemeManager.SecondaryText, TextWrapping = TextWrapping.Wrap
+        });
+        root.Children.Add(quick);
+
+        var scroll = new ScrollViewer { Content = root, VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto };
+        var homeTab = EditorTabs.Items.OfType<TabItem>().FirstOrDefault(tab => Equals(tab.Tag, "dewvps-home"));
+        if (homeTab is null)
+        {
+            homeTab = new TabItem { Header = UiLocalization.T("Home"), Tag = "dewvps-home" };
+            EditorTabs.Items.Insert(0, homeTab);
+        }
+        homeTab.Header = UiLocalization.T("Home");
+        homeTab.Content = scroll;
+        if (EditorTabs.SelectedItem is null)
+            EditorTabs.SelectedItem = homeTab;
+
+        _greetingTimer?.Stop();
+        _greetingTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(3200) };
+        _greetingTimer.Tick += async (_, _) =>
+        {
+            var greeting = _greetingText;
+            if (greeting is null) return;
+            greeting.Opacity = 0;
+            await Task.Delay(210);
+            if (!ReferenceEquals(greeting, _greetingText)) return;
+            _greetingIndex = (_greetingIndex + 1) % InternationalGreetings.Length;
+            greeting.Text = InternationalGreetings[_greetingIndex];
+            greeting.FlowDirection = _greetingIndex == 13 ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
+            greeting.Opacity = 1;
+        };
+        _greetingTimer.Start();
+    }
+
+    private Border CreateHomeFeature(string title, string description, string symbol)
+    {
+        var panel = new StackPanel { Spacing = 9 };
+        panel.Children.Add(new TextBlock { Text = symbol, FontSize = 22, FontWeight = FontWeight.Bold, Foreground = Brush.Parse("#69B9F5") });
+        panel.Children.Add(new TextBlock { Text = UiLocalization.T(title), FontSize = 10, FontWeight = FontWeight.Bold, Foreground = ThemeManager.SecondaryText });
+        panel.Children.Add(new TextBlock { Text = UiLocalization.T(description), FontSize = 12, LineHeight = 18, TextWrapping = TextWrapping.Wrap, Foreground = ThemeManager.MutedText });
+        return new Border
+        {
+            Background = (IBrush)(Application.Current?.Resources["PanelBackgroundBrush"] ?? Brush.Parse("#151F2B")),
+            BorderBrush = (IBrush)(Application.Current?.Resources["BorderBrush"] ?? Brush.Parse("#29384B")),
+            BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(12), Padding = new Thickness(16), Child = panel
+        };
     }
 
     private static string GetRemoteParent(string path)

@@ -153,7 +153,7 @@ public sealed class UpdateService
         var apiUrl = $"https://api.github.com/repos/{Uri.EscapeDataString(segments[0])}/{Uri.EscapeDataString(segments[1])}/releases/latest";
 
         using var client = new HttpClient { Timeout = Timeout.InfiniteTimeSpan };
-        client.DefaultRequestHeaders.UserAgent.ParseAdd("DewVPS-Studio/0.4.2");
+        client.DefaultRequestHeaders.UserAgent.ParseAdd("DewVPS-Studio/0.5.0");
         client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/vnd.github+json"));
         client.DefaultRequestHeaders.Add("X-GitHub-Api-Version", "2022-11-28");
 
