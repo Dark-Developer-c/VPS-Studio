@@ -1,118 +1,154 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="using:VPSStudio.Views"
         x:Class="VPSStudio.Views.MainWindow"
         Title="DewVPS Studio"
         Icon="avares://DewVPSStudio/Assets/DewVPS.ico"
-        Width="1480" Height="940"
-        MinWidth="780" MinHeight="560"
+        Width="1360" Height="900"
+        MinWidth="780" MinHeight="540"
         CanResize="True"
         WindowStartupLocation="CenterScreen">
-  <Grid RowDefinitions="56,*,26" Background="{DynamicResource AppBackgroundBrush}">
+  <Grid RowDefinitions="62,*,28" Background="{DynamicResource AppBackgroundBrush}">
     <!-- Application header -->
-    <Border Grid.Row="0" Background="{DynamicResource HeaderBackgroundBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1">
-      <Grid ColumnDefinitions="Auto,*,Auto" Margin="16,0">
+    <Border Grid.Row="0" Background="{DynamicResource HeaderBackgroundBrush}"
+            BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1">
+      <Grid ColumnDefinitions="Auto,*,Auto" Margin="14,0">
         <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Spacing="10">
-          <Border Width="30" Height="30" CornerRadius="8">
+          <Border Width="36" Height="36" CornerRadius="10">
             <Border.Background>
               <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
-                <GradientStop Color="#3D9BE8" Offset="0" />
+                <GradientStop Color="#53B9FF" Offset="0" />
                 <GradientStop Color="#205A98" Offset="1" />
               </LinearGradientBrush>
             </Border.Background>
-            <TextBlock Text="D" FontSize="18" FontWeight="Bold" Foreground="White"
+            <TextBlock Text="D" FontSize="21" FontWeight="Bold" Foreground="White"
                        HorizontalAlignment="Center" VerticalAlignment="Center" />
           </Border>
-          <StackPanel VerticalAlignment="Center" Spacing="0">
-            <TextBlock Text="DewVPS Studio" FontSize="14" FontWeight="SemiBold"
+          <StackPanel VerticalAlignment="Center" Spacing="1">
+            <TextBlock Text="DewVPS Studio" FontSize="15" FontWeight="SemiBold"
                        Foreground="{DynamicResource PrimaryTextBrush}" />
             <TextBlock Text="REMOTE WORKSPACE" FontSize="8" FontWeight="Bold"
                        Foreground="{DynamicResource MutedTextBrush}" />
           </StackPanel>
-          <Border Background="{DynamicResource ControlBackgroundBrush}" CornerRadius="10" Padding="8,3" Margin="4,0,0,0">
-            <TextBlock x:Name="AppVersionHeader" Text="v0.5.0" FontSize="10"
+          <Border Background="{DynamicResource ControlBackgroundBrush}" CornerRadius="9"
+                  Padding="8,4" Margin="3,0,0,0">
+            <TextBlock x:Name="AppVersionHeader" Text="v0.6.0" FontSize="10"
                        Foreground="{DynamicResource SecondaryTextBrush}" VerticalAlignment="Center" />
           </Border>
         </StackPanel>
 
-        <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center"
-                    VerticalAlignment="Center" Spacing="8">
-          <Border Width="7" Height="7" CornerRadius="4" Background="#64748B"
+        <StackPanel x:Name="HeaderWorkspaceInfo" Grid.Column="1" Orientation="Horizontal"
+                    HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="9">
+          <Border Width="8" Height="8" CornerRadius="4" Background="#64748B"
                   VerticalAlignment="Center" />
           <TextBlock Text="SSH WORKSPACE" FontSize="10" FontWeight="Bold"
                      Foreground="{DynamicResource MutedTextBrush}" VerticalAlignment="Center" />
           <TextBlock Text="/" Foreground="#51647C" VerticalAlignment="Center" />
-          <TextBlock x:Name="HeaderConnectionName" Text="No server selected"
-                     FontSize="11" Foreground="{DynamicResource SecondaryTextBrush}" VerticalAlignment="Center" />
+          <TextBlock x:Name="HeaderConnectionName" Text="No server selected" FontSize="11"
+                     Foreground="{DynamicResource SecondaryTextBrush}" VerticalAlignment="Center" />
         </StackPanel>
 
-        <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Spacing="8">
-          <Button x:Name="AddServerButton" Content="＋  Add server" />
-          <Button x:Name="ConnectButton" Classes="primary" Content="↗  Connect" IsEnabled="False" />
-          <Button x:Name="DisconnectButton" Classes="quiet" Content="Disconnect" IsEnabled="False" />
+        <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Spacing="7">
+          <Button x:Name="AddServerButton" Content="＋  Add server" ToolTip.Tip="Add server" />
+          <Button x:Name="ConnectButton" Classes="primary" Content="↗  Connect"
+                  ToolTip.Tip="Connect to selected server" IsEnabled="False" />
+          <Button x:Name="DisconnectButton" Classes="quiet" Content="Disconnect"
+                  ToolTip.Tip="Disconnect from server" IsEnabled="False" />
           <Button x:Name="SettingsButton" Classes="quiet" Content="⚙  Settings" ToolTip.Tip="Preferences" />
         </StackPanel>
       </Grid>
     </Border>
 
-    <!-- Main workspace -->
-    <Grid Grid.Row="1" ColumnDefinitions="310,5,*" Margin="8,8,8,7">
-      <!-- Explorer -->
-      <Border Grid.Column="0" Background="{DynamicResource PanelBackgroundBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
-              CornerRadius="9" ClipToBounds="True">
-        <Grid RowDefinitions="Auto,*,Auto,Auto,*">
-          <Grid Grid.Row="0" Margin="14,14,12,8" ColumnDefinitions="*,Auto">
+    <!-- Main workspace: all three areas remain independently resizable. -->
+    <Grid x:Name="WorkspaceGrid" Grid.Row="1" Margin="9,9,9,8">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="280" MinWidth="230" MaxWidth="420" />
+        <ColumnDefinition Width="6" />
+        <ColumnDefinition Width="*" MinWidth="300" />
+      </Grid.ColumnDefinitions>
+
+      <!-- Explorer: servers and remote files -->
+      <Border Grid.Column="0" Background="{DynamicResource PanelBackgroundBrush}"
+              BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
+              CornerRadius="12" ClipToBounds="True">
+        <Grid x:Name="ExplorerSectionsGrid">
+          <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" MinHeight="140" />
+            <RowDefinition Height="6" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" MinHeight="150" />
+          </Grid.RowDefinitions>
+          <Grid Grid.Row="0" Margin="12,12,10,7" ColumnDefinitions="*,Auto,Auto,Auto,Auto">
             <TextBlock Text="SERVERS" Classes="sectionTitle" VerticalAlignment="Center" />
-            <Button x:Name="AddServerSmallButton" Grid.Column="1" Classes="quiet" Content="＋"
-                    Padding="7,3" FontSize="15" MinWidth="30" />
+            <Button x:Name="ExportServersButton" Grid.Column="1" Classes="iconButton quiet"
+                    Content="⇧" ToolTip.Tip="Export encrypted server configurations" />
+            <Button x:Name="ImportServersButton" Grid.Column="2" Classes="iconButton quiet"
+                    Content="⇩" ToolTip.Tip="Import encrypted server configurations" />
+            <Button x:Name="DeleteServerButton" Grid.Column="3" Classes="iconButton danger"
+                    Content="×" ToolTip.Tip="Remove selected saved server" IsEnabled="False" />
+            <Button x:Name="AddServerSmallButton" Grid.Column="4" Classes="iconButton primary"
+                    Content="＋" ToolTip.Tip="Add server" />
           </Grid>
-          <ListBox x:Name="ServerList" Grid.Row="1" Margin="7,0,7,10" />
-          <Border Grid.Row="2" Height="1" Background="{DynamicResource BorderBrush}" Margin="12,0" />
-          <Grid Grid.Row="3" Margin="14,12,12,8" ColumnDefinitions="*,Auto">
-            <TextBlock Text="REMOTE FILES" Classes="sectionTitle" VerticalAlignment="Center" />
-            <Button x:Name="RefreshFilesButton" Grid.Column="1" Classes="quiet" Content="⟳"
-                    Padding="6,2" FontSize="15" MinWidth="30" IsEnabled="False" />
+          <ListBox x:Name="ServerList" Grid.Row="1" Margin="7,0,7,9" />
+          <GridSplitter Grid.Row="2" Height="6" Background="{DynamicResource BorderBrush}"
+                        ResizeDirection="Rows" ResizeBehavior="PreviousAndNext" ShowsPreview="True" Margin="10,0" />
+          <Grid Grid.Row="3" Margin="12,9,10,7" ColumnDefinitions="*,Auto">
+            <StackPanel Spacing="2">
+              <TextBlock Text="REMOTE FILES" Classes="sectionTitle" />
+              <TextBlock Text="Browse and manage this server" FontSize="9"
+                         Foreground="{DynamicResource MutedTextBrush}" />
+            </StackPanel>
+            <Button x:Name="RefreshFilesButton" Grid.Column="1" Classes="iconButton quiet"
+                    Content="⟳" ToolTip.Tip="Refresh remote directory" IsEnabled="False" />
           </Grid>
           <Grid Grid.Row="4" RowDefinitions="Auto,Auto,*">
-            <Grid ColumnDefinitions="*,Auto" Margin="10,0,10,9">
-              <TextBox x:Name="RemotePathBox" Text="/" PlaceholderText="Remote directory" />
-              <Button x:Name="GoPathButton" Grid.Column="1" Classes="primary" Content="Go"
-                      Margin="6,0,0,0" Padding="12,5" IsEnabled="False" />
+            <Grid ColumnDefinitions="*,Auto" Margin="9,0,9,7">
+              <TextBox x:Name="RemotePathBox" Text="/" PlaceholderText="Remote directory" MinHeight="32" />
+              <Button x:Name="GoPathButton" Grid.Column="1" Classes="primary iconButton"
+                      Content="↵" ToolTip.Tip="Go to directory" Margin="5,0,0,0" IsEnabled="False" />
             </Grid>
-            <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="10,0,10,9" Spacing="4">
-              <Button x:Name="NewFileButton" Content="＋ File" Padding="7,5" IsEnabled="False" />
-              <Button x:Name="NewFolderButton" Content="＋ Folder" Padding="7,5" IsEnabled="False" />
-              <Button x:Name="UploadButton" Content="↑" ToolTip.Tip="Upload files from this PC" Padding="8,5" IsEnabled="False" />
-              <Button x:Name="DownloadButton" Content="↓" ToolTip.Tip="Download selected file" Padding="8,5" IsEnabled="False" />
-              <Button x:Name="DeleteRemoteButton" Classes="danger" Content="Delete"
-                      Padding="7,5" IsEnabled="False" />
-            </StackPanel>
-            <ListBox x:Name="RemoteFilesList" Grid.Row="2" Margin="7,0,7,10" />
+            <Grid Grid.Row="1" Margin="8,0,8,7" ColumnDefinitions="*,*,*,*,*,*">
+              <Button x:Name="NewFileButton" Classes="iconButton" Content="＋" ToolTip.Tip="Create file" Margin="2" IsEnabled="False" />
+              <Button x:Name="NewFolderButton" Grid.Column="1" Classes="iconButton" Content="▰" ToolTip.Tip="Create folder" Margin="2" IsEnabled="False" />
+              <Button x:Name="UploadButton" Grid.Column="2" Classes="iconButton" Content="↑" ToolTip.Tip="Upload files from this PC" Margin="2" IsEnabled="False" />
+              <Button x:Name="DownloadButton" Grid.Column="3" Classes="iconButton" Content="↓" ToolTip.Tip="Download selected file" Margin="2" IsEnabled="False" />
+              <Button x:Name="RenameRemoteButton" Grid.Column="4" Classes="iconButton" Content="✎" ToolTip.Tip="Rename selected entry (F2)" Margin="2" IsEnabled="False" />
+              <Button x:Name="DeleteRemoteButton" Grid.Column="5" Classes="iconButton danger" Content="×" ToolTip.Tip="Delete selected entry" Margin="2" IsEnabled="False" />
+            </Grid>
+            <ListBox x:Name="RemoteFilesList" Grid.Row="2" Margin="7,0,7,9" />
           </Grid>
         </Grid>
       </Border>
 
-      <!-- Resizable explorer splitter -->
-      <GridSplitter Grid.Column="1" Width="5" Background="{DynamicResource BorderBrush}"
+      <GridSplitter Grid.Column="1" Width="6" Background="{DynamicResource BorderBrush}"
                     ResizeDirection="Columns" ResizeBehavior="PreviousAndNext" ShowsPreview="True" />
 
       <!-- Editor + terminal -->
-      <Grid Grid.Column="2" RowDefinitions="*,5,238" Margin="7,0,0,0">
-        <Border Grid.Row="0" Background="{DynamicResource EditorBackgroundBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
-                CornerRadius="9" ClipToBounds="True">
-          <Grid RowDefinitions="42,*">
-            <Border Grid.Row="0" Background="{DynamicResource PanelHeaderBackgroundBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1">
+      <Grid x:Name="EditorTerminalGrid" Grid.Column="2" Margin="8,0,0,0">
+        <Grid.RowDefinitions>
+          <RowDefinition Height="*" MinHeight="180" />
+          <RowDefinition Height="6" />
+          <RowDefinition Height="250" MinHeight="150" />
+        </Grid.RowDefinitions>
+        <Border Grid.Row="0" Background="{DynamicResource EditorBackgroundBrush}"
+                BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
+                CornerRadius="12" ClipToBounds="True">
+          <Grid RowDefinitions="44,*">
+            <Border Grid.Row="0" Background="{DynamicResource PanelHeaderBackgroundBrush}"
+                    BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1">
               <Grid ColumnDefinitions="*,Auto">
-                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Spacing="8" Margin="15,0">
-                  <Border Width="6" Height="6" CornerRadius="3" Background="{DynamicResource AccentBorderBrush}" />
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Spacing="8" Margin="14,0">
+                  <Border Width="7" Height="7" CornerRadius="4" Background="{DynamicResource AccentBorderBrush}" />
                   <TextBlock Text="EDITOR" Classes="sectionTitle" VerticalAlignment="Center" />
                 </StackPanel>
                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center"
-                            Margin="0,0,12,0" Spacing="6">
-                  <Button x:Name="FormatButton" Content="Format document" IsEnabled="False" Padding="10,5" />
+                            Margin="0,0,10,0" Spacing="5">
+                  <Button x:Name="FormatButton" Content="Format" ToolTip.Tip="Format document" IsEnabled="False" Padding="9,5" />
                   <Button x:Name="SaveButton" Classes="primary" Content="Save  Ctrl+S"
-                          IsEnabled="False" Padding="11,5" />
-                  <Button x:Name="CloseTabButton" Classes="quiet" Content="Close tab"
-                          IsEnabled="False" Padding="9,5" />
+                          IsEnabled="False" Padding="10,5" />
+                  <Button x:Name="CloseTabButton" Classes="quiet" Content="×"
+                          ToolTip.Tip="Close active tab" IsEnabled="False" Padding="8,5" />
                 </StackPanel>
               </Grid>
             </Border>
@@ -120,41 +156,48 @@
           </Grid>
         </Border>
 
-        <GridSplitter Grid.Row="1" Height="5" Background="{DynamicResource BorderBrush}"
+        <GridSplitter Grid.Row="1" Height="6" Background="{DynamicResource BorderBrush}"
                       ResizeDirection="Rows" ResizeBehavior="PreviousAndNext" ShowsPreview="True" />
 
-        <Border Grid.Row="2" Background="{DynamicResource TerminalBackgroundBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
-                CornerRadius="9" ClipToBounds="True">
-          <Grid RowDefinitions="40,*,Auto">
+        <Border Grid.Row="2" Background="{DynamicResource TerminalBackgroundBrush}"
+                BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
+                CornerRadius="12" ClipToBounds="True">
+          <Grid RowDefinitions="42,*,Auto">
             <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Background="{DynamicResource PanelHeaderBackgroundBrush}">
-              <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Spacing="9" Margin="15,0">
+              <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Spacing="9" Margin="14,0">
                 <TextBlock Text="›_" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource AccentBorderBrush}" />
                 <TextBlock Text="TERMINAL" Classes="sectionTitle" Foreground="{DynamicResource SecondaryTextBrush}"
                            VerticalAlignment="Center" />
-                <Border Background="{DynamicResource ControlBackgroundBrush}" CornerRadius="8" Padding="7,2">
+                <Border Background="{DynamicResource ControlBackgroundBrush}" CornerRadius="8" Padding="7,3">
                   <TextBlock x:Name="TerminalSessionLabel" Text="No active SSH session" FontSize="9"
                              Foreground="{DynamicResource MutedTextBrush}" VerticalAlignment="Center" />
                 </Border>
+                <TextBlock Text="Enter: run · Ctrl+Enter: new line" FontSize="9"
+                           Foreground="{DynamicResource MutedTextBrush}" VerticalAlignment="Center" />
               </StackPanel>
               <Button x:Name="ClearTerminalButton" Grid.Column="1" Classes="quiet" Content="Clear"
-                      Margin="0,0,10,0" Padding="9,4" />
+                      Margin="0,0,9,0" Padding="9,4" />
             </Grid>
-            <TextBox x:Name="TerminalOutput" Grid.Row="1" IsReadOnly="True" AcceptsReturn="True"
-                     TextWrapping="NoWrap" ScrollViewer.VerticalScrollBarVisibility="Auto"
-                     ScrollViewer.HorizontalScrollBarVisibility="Auto" BorderThickness="0" CornerRadius="0"
-                     Background="{DynamicResource TerminalBackgroundBrush}" FontFamily="Cascadia Code,Consolas,monospace"
-                     FontSize="12" Padding="15,9" />
-            <Grid Grid.Row="2" ColumnDefinitions="Auto,*,Auto" Margin="12,0,12,9" MinHeight="66">
-              <TextBlock Text="❯" Foreground="{DynamicResource AccentBorderBrush}" FontSize="13"
-                         VerticalAlignment="Top" Margin="3,10,10,0" />
-              <TextBox x:Name="TerminalInput" Grid.Column="1"
-                       PlaceholderText="Enter a command. Shift+Enter adds a line; Ctrl+Enter runs the script…"
+            <ScrollViewer x:Name="TerminalScrollViewer" Grid.Row="1"
+                          HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"
+                          Background="{DynamicResource TerminalBackgroundBrush}">
+              <SelectableTextBlock x:Name="TerminalOutput" TextWrapping="NoWrap"
+                                   FontFamily="Cascadia Code,Consolas,monospace" FontSize="12"
+                                   Foreground="#D7E0EA" Padding="14,9" />
+            </ScrollViewer>
+            <Grid Grid.Row="2" ColumnDefinitions="Auto,*,Auto" Margin="11,0,11,9" MinHeight="62">
+              <TextBlock Text="❯" Foreground="{DynamicResource AccentBorderBrush}" FontSize="14"
+                         VerticalAlignment="Top" Margin="3,10,9,0" />
+              <local:CommandInputTextBox x:Name="TerminalInput" Grid.Column="1"
+                       Classes="terminalInput"
+                       PlaceholderText="Enter runs the command · Ctrl+Enter: new line · paste multi-line scripts…"
                        IsEnabled="False" AcceptsReturn="True" TextWrapping="Wrap"
-                       MinHeight="62" MaxHeight="110" VerticalContentAlignment="Top"
-                       KeyDown="OnTerminalInputKeyDown" />
-              <Button x:Name="ExecuteScriptButton" Grid.Column="2" Classes="primary"
-                      Content="Execute" Margin="8,0,0,0" Padding="13,7"
-                      VerticalAlignment="Center" IsEnabled="False" />
+                       HorizontalAlignment="Stretch" MinWidth="120"
+                       MinHeight="56" MaxHeight="170" VerticalContentAlignment="Top"
+                       ScrollViewer.VerticalScrollBarVisibility="Auto" />
+              <Button x:Name="ExecuteScriptButton" Grid.Column="2" Classes="primary runButton"
+                      Content="▶  Run" ToolTip.Tip="Run the command (Enter)"
+                      Margin="8,0,0,0" Padding="15,8" VerticalAlignment="Center" IsEnabled="False" />
             </Grid>
           </Grid>
         </Border>
@@ -166,14 +209,12 @@
       <Grid ColumnDefinitions="*,Auto" Margin="12,0">
         <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
           <Border Width="6" Height="6" CornerRadius="3" Background="#B8E5FF" />
-          <TextBlock x:Name="StatusText" Text="Ready" FontSize="10" Foreground="#FFFFFF"
-                     VerticalAlignment="Center" />
+          <TextBlock x:Name="StatusText" Text="Ready" FontSize="10" Foreground="#FFFFFF" VerticalAlignment="Center" />
         </StackPanel>
-        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="16" VerticalAlignment="Center">
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="14" VerticalAlignment="Center">
           <TextBlock Text="SSH · SFTP" FontSize="10" Foreground="#D8EDFF" />
           <TextBlock Text="UTF-8" FontSize="10" Foreground="#D8EDFF" />
-          <TextBlock x:Name="AppVersionStatus" Text="DewVPS Studio 0.5.0"
-                     FontSize="10" Foreground="#D8EDFF" />
+          <TextBlock x:Name="AppVersionStatus" Text="DewVPS Studio 0.6.0" FontSize="10" Foreground="#D8EDFF" />
         </StackPanel>
       </Grid>
     </Border>

@@ -15,6 +15,9 @@ public sealed class AppPreferences
     public bool EditorShowLineNumbers { get; set; } = true;
     public bool EditorWordWrap { get; set; }
 
-    public double WindowWidth { get; set; } = 1480;
-    public double WindowHeight { get; set; } = 940;
+    public double WindowWidth { get; set; } = 1360;
+    public double WindowHeight { get; set; } = 900;
+    public double ExplorerWidth { get; set; } = 280;
+    public double ServerListHeight { get; set; } = 320;
+    public double TerminalHeight { get; set; } = 250;
 }

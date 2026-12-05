@@ -52,7 +52,15 @@ SSH · SFTP · Редактор кода · Терминал · Автомати
 
 Поддерживаются интеграции с распространёнными инструментами форматирования, включая Black, clang-format, Prettier, gofmt, rustfmt и shfmt. Доступность форматирования зависит от типа файла и установленного инструмента.
 
+<<<<<<< HEAD
 ### Терминал
+=======
+- Выполнение команд на удалённом сервере через интерактивную SSH shell-сессию.
+- Многострочное поле ввода для больших команд и скриптов.
+- `Enter` выполняет команду, `Ctrl+Enter` добавляет новую строку; вставленные многострочные скрипты выполняются одним блоком.
+- Вывод команд отображается в терминальной панели.
+- Многострочный ввод передаётся в рамках одной интерактивной shell-сессии, сохраняя её контекст.
+>>>>>>> 98bb467 (Release DewVPS Studio 0.6.0)
 
 - Выполнение shell-команд на удалённом сервере через SSH.
 - Отображение вывода команд в рабочей области приложения.
@@ -157,3 +165,41 @@ DewVPS Studio развивается как единая среда админи
 Управление серверами, файлами и конфигурациями — в едином рабочем пространстве.
 
 </div>
+
+
+## Server configuration portability
+
+DewVPS Studio supports encrypted export and import of server profiles. Passwords and SSH key passphrases are encrypted in portable `.dewvps` bundles using a passphrase-protected AES-256-GCM envelope. When imported, credentials are stored again with Windows DPAPI for the current user. SSH private-key files are not included in a bundle.
+
+## Terminal and SFTP improvements
+
+Press Enter to execute terminal input; use Ctrl+Enter to insert a line. The Run button invokes the same execution path. Multi-line shell scripts are sent through the active interactive SSH shell. Common ANSI SGR terminal colors are rendered in the output, including 16-color, 256-color and true-color sequences. The terminal is a shell-stream view, not a complete VT/xterm emulator; some full-screen TUI applications may not render correctly. The SFTP explorer supports uploading, downloading, deleting, creating and renaming remote files and folders. Saved server profiles can be removed from the server list with the inline remove action, the toolbar action, or the Delete key when the list is focused.
+
+The workspace supports resizable window dimensions, a draggable server/files divider, a draggable explorer/editor divider and a draggable editor/terminal divider. Window size and panel proportions are saved between runs.
+
+## Code signing
+
+Release artifacts can be Authenticode-signed when a trusted code-signing certificate is configured. See `docs/RELEASES_AND_SIGNING.md`. No signing certificate or private key is included in this repository.
+
+
+## Server profile management
+
+- Add and remove saved SSH server profiles.
+- Export/import encrypted server bundles using a passphrase so profiles can be moved between Windows computers.
+- Passwords are protected locally with Windows DPAPI; exported bundles use authenticated encryption.
+
+## Remote file operations
+
+- Browse remote directories over SFTP.
+- Create, rename and delete remote files and folders.
+- Upload multiple files from Windows Explorer and download selected files.
+
+## Terminal
+
+- Press **Enter** to execute the command or the complete pasted script.
+- Press **Ctrl+Enter** to insert a new line while composing a multi-line script.
+- ANSI terminal colors are rendered in the output panel.
+
+## Code signing
+
+Public releases can be Authenticode-signed when a trusted publisher certificate is configured. See [docs/CODE_SIGNING.md](docs/CODE_SIGNING.md). The source repository intentionally does not include a certificate or private key.

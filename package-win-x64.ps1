@@ -1,5 +1,6 @@
 param(
-    [string]$GitHubRepositoryUrl = 'https://github.com/Dark-Developer-c/VPS-Studio'
+    [string]$GitHubRepositoryUrl = 'https://github.com/Dark-Developer-c/VPS-Studio',
+    [switch]$RequireSigning
 )
 
 $ErrorActionPreference = 'Stop'
@@ -58,12 +59,15 @@ if ($LASTEXITCODE -ne 0) { throw 'Windows publish failed.' }
 
 $packArgs = @(
     'pack', '--packId', 'DewwBit.DewVPSStudio', '--packVersion', $version,
-    '--packDir', $publish, '--mainExe', 'DewVPSStudio.exe',
+    '--runtime', 'win-x64', '--packDir', $publish, '--mainExe', 'DewVPSStudio.exe',
     '--packTitle', 'DewVPS Studio', '--icon', $icon, '--outputDir', $releases
 )
 
 $signingCertificatePath = $env:WINDOWS_SIGNING_CERTIFICATE_PATH
 $signingCertificatePassword = $env:WINDOWS_SIGNING_CERTIFICATE_PASSWORD
+if (-not $signingCertificatePath -and $RequireSigning) {
+    throw 'A trusted Authenticode certificate is required. Set WINDOWS_SIGNING_CERTIFICATE_PATH and WINDOWS_SIGNING_CERTIFICATE_PASSWORD, or omit -RequireSigning for a local unsigned preview.'
+}
 if ($signingCertificatePath) {
     if (-not (Test-Path -LiteralPath $signingCertificatePath)) {
         throw 'WINDOWS_SIGNING_CERTIFICATE_PATH does not point to an existing PFX file.'
@@ -90,6 +94,21 @@ if ($signingCertificatePath) {
 
 & vpk @packArgs
 if ($LASTEXITCODE -ne 0) { throw 'Velopack packaging failed.' }
+
+if ($signingCertificatePath) {
+    $setup = Get-ChildItem -LiteralPath $releases -Filter '*Setup.exe' -File | Select-Object -First 1
+    if (-not $setup) { throw 'Velopack did not create a Setup.exe.' }
+    $signature = Get-AuthenticodeSignature -LiteralPath $setup.FullName
+    if ($signature.Status -ne 'Valid') {
+        throw "The installer signature is not valid: $($signature.Status) $($signature.StatusMessage)"
+    }
+    $appExe = Join-Path $publish 'DewVPSStudio.exe'
+    $appSignature = Get-AuthenticodeSignature -LiteralPath $appExe
+    if ($appSignature.Status -ne 'Valid') {
+        throw "The application signature is not valid: $($appSignature.Status) $($appSignature.StatusMessage)"
+    }
+    Write-Host "Verified signed installer and application: $($signature.SignerCertificate.Subject)" -ForegroundColor Green
+}
 
 Write-Host "Installer and update packages created in: $releases" -ForegroundColor Green
 Write-Host 'Look for Setup.exe in the Releases folder.' -ForegroundColor Green

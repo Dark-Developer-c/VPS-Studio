@@ -16,3 +16,8 @@ Releases/
 *.p12
 *.pvk
 *.snk
+
+winget-download/
+winget-manifest/
+DewVPS-WinGet-Submission-Kit/
+*.dewvps

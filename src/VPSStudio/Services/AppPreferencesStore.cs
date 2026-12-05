@@ -75,7 +75,10 @@ public sealed class AppPreferencesStore
             _ => "dark"
         };
         preferences.EditorTabSize = preferences.EditorTabSize switch { 2 or 4 or 8 => preferences.EditorTabSize, _ => 4 };
-        preferences.WindowWidth = double.IsFinite(preferences.WindowWidth) ? Math.Clamp(preferences.WindowWidth, 780, 3840) : 1480;
-        preferences.WindowHeight = double.IsFinite(preferences.WindowHeight) ? Math.Clamp(preferences.WindowHeight, 560, 2160) : 940;
+        preferences.WindowWidth = double.IsFinite(preferences.WindowWidth) ? Math.Clamp(preferences.WindowWidth, 780, 3840) : 1360;
+        preferences.WindowHeight = double.IsFinite(preferences.WindowHeight) ? Math.Clamp(preferences.WindowHeight, 540, 2160) : 900;
+        preferences.ExplorerWidth = double.IsFinite(preferences.ExplorerWidth) ? Math.Clamp(preferences.ExplorerWidth, 230, 420) : 280;
+        preferences.ServerListHeight = double.IsFinite(preferences.ServerListHeight) ? Math.Clamp(preferences.ServerListHeight, 140, 700) : 320;
+        preferences.TerminalHeight = double.IsFinite(preferences.TerminalHeight) ? Math.Clamp(preferences.TerminalHeight, 150, 600) : 250;
     }
 }

@@ -3,19 +3,19 @@
              x:Class="VPSStudio.App"
              RequestedThemeVariant="Dark">
   <Application.Resources>
-    <SolidColorBrush x:Key="AppBackgroundBrush" Color="#101720" />
-    <SolidColorBrush x:Key="HeaderBackgroundBrush" Color="#141D29" />
-    <SolidColorBrush x:Key="PanelBackgroundBrush" Color="#151F2B" />
-    <SolidColorBrush x:Key="EditorBackgroundBrush" Color="#111923" />
-    <SolidColorBrush x:Key="PanelHeaderBackgroundBrush" Color="#172230" />
-    <SolidColorBrush x:Key="TerminalBackgroundBrush" Color="#131C27" />
-    <SolidColorBrush x:Key="BorderBrush" Color="#29384B" />
-    <SolidColorBrush x:Key="PrimaryTextBrush" Color="#E4EAF2" />
-    <SolidColorBrush x:Key="SecondaryTextBrush" Color="#D2DFED" />
-    <SolidColorBrush x:Key="MutedTextBrush" Color="#91A2B8" />
-    <SolidColorBrush x:Key="ControlBackgroundBrush" Color="#202B3A" />
-    <SolidColorBrush x:Key="ControlHoverBrush" Color="#2B3B50" />
-    <SolidColorBrush x:Key="SelectionBackgroundBrush" Color="#263A51" />
+    <SolidColorBrush x:Key="AppBackgroundBrush" Color="#0D1420" />
+    <SolidColorBrush x:Key="HeaderBackgroundBrush" Color="#111B29" />
+    <SolidColorBrush x:Key="PanelBackgroundBrush" Color="#142033" />
+    <SolidColorBrush x:Key="EditorBackgroundBrush" Color="#0F1826" />
+    <SolidColorBrush x:Key="PanelHeaderBackgroundBrush" Color="#18263A" />
+    <SolidColorBrush x:Key="TerminalBackgroundBrush" Color="#0D1724" />
+    <SolidColorBrush x:Key="BorderBrush" Color="#293B55" />
+    <SolidColorBrush x:Key="PrimaryTextBrush" Color="#EAF1FA" />
+    <SolidColorBrush x:Key="SecondaryTextBrush" Color="#C8D6E8" />
+    <SolidColorBrush x:Key="MutedTextBrush" Color="#8FA4BE" />
+    <SolidColorBrush x:Key="ControlBackgroundBrush" Color="#1D2B40" />
+    <SolidColorBrush x:Key="ControlHoverBrush" Color="#2A3D58" />
+    <SolidColorBrush x:Key="SelectionBackgroundBrush" Color="#254B70" />
     <SolidColorBrush x:Key="AccentBrush" Color="#246CB4" />
     <SolidColorBrush x:Key="AccentHoverBrush" Color="#2D82D2" />
     <SolidColorBrush x:Key="AccentBorderBrush" Color="#3989D7" />
@@ -53,9 +53,10 @@
       <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}" />
       <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
       <Setter Property="BorderThickness" Value="1" />
-      <Setter Property="Padding" Value="11,6" />
-      <Setter Property="CornerRadius" Value="6" />
+      <Setter Property="Padding" Value="11,7" />
+      <Setter Property="CornerRadius" Value="8" />
       <Setter Property="FontSize" Value="12" />
+      <Setter Property="MinHeight" Value="32" />
       <Setter Property="Transitions">
         <Transitions>
           <BrushTransition Property="Background" Duration="0:0:0.14" />
@@ -102,6 +103,19 @@
       <Setter Property="Background" Value="{DynamicResource ControlHoverBrush}" />
       <Setter Property="BorderBrush" Value="{DynamicResource ControlHoverBrush}" />
     </Style>
+    <Style Selector="Button.iconButton">
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="MinWidth" Value="30" />
+      <Setter Property="Width" Value="30" />
+      <Setter Property="Height" Value="30" />
+      <Setter Property="FontSize" Value="14" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Button.runButton">
+      <Setter Property="MinWidth" Value="104" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
 
     <Style Selector="TextBox">
       <Setter Property="Background" Value="{DynamicResource EditorBackgroundBrush}" />
@@ -122,6 +136,21 @@
     <Style Selector="TextBox:focus">
       <Setter Property="BorderBrush" Value="{DynamicResource AccentBorderBrush}" />
     </Style>
+    <Style Selector="TextBox.terminalInput">
+      <Setter Property="Background" Value="{DynamicResource TerminalBackgroundBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CaretBrush" Value="{DynamicResource AccentBorderBrush}" />
+      <Setter Property="FontFamily" Value="Cascadia Code, Consolas, monospace" />
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="Padding" Value="10,8" />
+      <Setter Property="MinHeight" Value="56" />
+      <Setter Property="CornerRadius" Value="7" />
+    </Style>
+    <Style Selector="TextBox.terminalInput:focus">
+      <Setter Property="BorderBrush" Value="{DynamicResource AccentBorderBrush}" />
+    </Style>
 
     <Style Selector="ListBox">
       <Setter Property="Background" Value="Transparent" />
@@ -130,7 +159,7 @@
     </Style>
     <Style Selector="ListBoxItem">
       <Setter Property="Padding" Value="10,8" />
-      <Setter Property="CornerRadius" Value="6" />
+      <Setter Property="CornerRadius" Value="8" />
       <Setter Property="Margin" Value="2,1" />
       <Setter Property="Transitions">
         <Transitions>
@@ -156,7 +185,9 @@
     <Style Selector="TabItem">
       <Setter Property="Background" Value="{DynamicResource PanelHeaderBackgroundBrush}" />
       <Setter Property="Foreground" Value="{DynamicResource MutedTextBrush}" />
-      <Setter Property="Padding" Value="14,8" />
+      <Setter Property="Padding" Value="11,6" />
+      <Setter Property="FontSize" Value="11" />
+      <Setter Property="MinHeight" Value="32" />
       <Setter Property="Transitions">
         <Transitions>
           <BrushTransition Property="Background" Duration="0:0:0.14" />

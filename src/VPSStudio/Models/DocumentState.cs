@@ -5,7 +5,7 @@ namespace VPSStudio.Models;
 
 public sealed class DocumentState
 {
-    public required string RemotePath { get; init; }
+    public required string RemotePath { get; set; }
     public required TextEditor Editor { get; init; }
     public required Encoding Encoding { get; init; }
     public required string NewLine { get; init; }

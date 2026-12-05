@@ -11,20 +11,62 @@ public static class UiLocalization
         new Dictionary<string, string>(StringComparer.Ordinal)
         {
             ["DewVPS Studio"] = "DewVPS Studio",
+            ["＋  Add server"] = "＋  Добавить сервер",
+            ["＋ Add"] = "＋ Добавить",
+            ["↗ Connect"] = "↗ Подключить",
+            ["＋  Добавить сервер"] = "＋  Add server",
+            ["Format"] = "Форматировать",
+            ["Run the command (Enter)"] = "Выполнить команду (Enter)",
+            ["Connect to a server to execute commands"] = "Подключитесь к серверу для выполнения команд",
+            ["Enter: run · Ctrl+Enter: new line"] = "Enter — выполнить · Ctrl+Enter — новая строка",
+            ["Create file"] = "Создать файл",
+            ["Create folder"] = "Создать папку",
+            ["Upload files from this PC"] = "Загрузить файлы с этого компьютера",
+            ["Download selected file"] = "Скачать выбранный файл",
+            ["Rename selected entry (F2)"] = "Переименовать выбранный объект (F2)",
+            ["Delete selected entry"] = "Удалить выбранный объект",
+            ["Refresh remote directory"] = "Обновить удалённую директорию",
+            ["Add server"] = "Добавить сервер",
+            ["Import encrypted server configurations"] = "Импорт зашифрованных конфигураций серверов",
+            ["Export encrypted server configurations"] = "Экспорт зашифрованных конфигураций серверов",
+
+            ["Run"] = "Выполнить",
+            ["▶ Run"] = "▶ Выполнить",
+            ["Sending…"] = "Отправка…",
+            ["Browse and manage this server"] = "Просмотр и управление сервером",
+
+            ["Format document"] = "Форматировать документ",
+            ["Execute command (Enter)"] = "Запустить команду (Enter)",
+            ["Remove selected saved server"] = "Удалить выбранный сервер",
+            ["The saved profile and its locally encrypted credentials will be removed. The remote VPS and any SSH private-key file will not be changed."] = "Сохранённый профиль и локально зашифрованные учётные данные будут удалены. Удалённый VPS и файл приватного SSH-ключа не будут затронуты.",
             ["↗  Connect selected server"] = "↗  Подключить выбранный сервер",
             ["Home"] = "Главная",
             ["Upload"] = "Загрузить",
             ["Download"] = "Скачать",
-            ["Execute"] = "Выполнить",
-            ["Enter a command. Shift+Enter adds a line; Ctrl+Enter runs the script…"] = "Введите команду. Shift+Enter — новая строка; Ctrl+Enter — выполнить скрипт…",
+            ["Execute"] = "Запустить",
+            ["Enter runs the command · Ctrl+Enter inserts a new line · paste scripts…"] = "Enter — выполнить команду · Ctrl+Enter — новая строка · можно вставлять скрипты…",
             ["Select files to upload"] = "Выберите файлы для загрузки",
             ["Save downloaded file"] = "Сохранить скачанный файл",
             ["Overwrite remote file?"] = "Перезаписать удалённый файл?",
             ["Overwrite"] = "Перезаписать",
             ["Upload failed"] = "Не удалось загрузить файл",
             ["Download failed"] = "Не удалось скачать файл",
-            ["Upload files from this PC"] = "Загрузить файлы с этого компьютера",
-            ["Download selected file"] = "Скачать выбранный файл",
+            ["Export server configurations"] = "Экспорт конфигураций серверов",
+            ["Import server configurations"] = "Импорт конфигураций серверов",
+            ["Export passphrase"] = "Парольная фраза экспорта",
+            ["Confirm passphrase"] = "Подтвердите парольную фразу",
+            ["Enter the passphrase."] = "Введите парольную фразу.",
+            ["Use at least 12 characters for a portable export passphrase."] = "Используйте не менее 12 символов для переносимого экспорта.",
+            ["Passphrases do not match."] = "Парольные фразы не совпадают.",
+            ["Export"] = "Экспортировать",
+            ["No server profiles"] = "Нет профилей серверов",
+            ["Add at least one server before exporting configurations."] = "Добавьте хотя бы один сервер перед экспортом конфигураций.",
+            ["Export completed"] = "Экспорт завершён",
+            ["Import completed"] = "Импорт завершён",
+            ["Rename remote entry"] = "Переименовать удалённый объект",
+            ["Enter a new name for '"] = "Введите новое имя для '",
+            ["Could not rename remote entry"] = "Не удалось переименовать удалённый объект",
+            ["Rename failed"] = "Не удалось переименовать",
             ["GETTING STARTED"] = "НАЧАЛО РАБОТЫ",
             ["SSH CONNECTIONS"] = "SSH-ПОДКЛЮЧЕНИЯ",
             ["SFTP FILES"] = "ФАЙЛЫ SFTP",
@@ -64,7 +106,7 @@ public static class UiLocalization
             ["Open release"] = "Открыть выпуск",
             ["Refresh release list"] = "Обновить список выпусков",
             ["Published"] = "Опубликован",
-            ["Shift+Enter adds a line; Ctrl+Enter runs the script."] = "Shift+Enter — новая строка; Ctrl+Enter — выполнить скрипт.",
+            ["Enter executes the command; Ctrl+Enter inserts a new line."] = "Enter — выполнить команду; Ctrl+Enter — вставить новую строку.",
             ["View release history on GitHub"] = "История выпусков на GitHub",
             ["An update check is already running"] = "Проверка обновлений уже выполняется",
             ["REMOTE WORKSPACE"] = "УДАЛЁННАЯ РАБОЧАЯ СРЕДА",
@@ -80,9 +122,18 @@ public static class UiLocalization
             ["Go"] = "Перейти",
             ["＋ File"] = "＋ Файл",
             ["＋ Folder"] = "＋ Папка",
+            ["✎ Rename"] = "✎ Переименовать",
             ["Delete"] = "Удалить",
+            ["Remove saved server"] = "Удалить сохранённый сервер",
+            ["Remove server"] = "Удалить сервер",
+            ["Remove"] = "Убрать",
+            ["Server removed with a credential cleanup warning"] = "Сервер удалён, но возникла проблема очистки учётных данных",
+            ["Could not remove saved server"] = "Не удалось удалить сохранённый сервер",
+            ["Enter executes the command · Ctrl+Enter inserts a new line · paste scripts…"] = "Enter — запустить команду · Ctrl+Enter — новая строка · можно вставлять скрипты…",
+            ["Connect to selected server"] = "Подключиться к выбранному серверу",
+            ["Disconnect from server"] = "Отключиться от сервера",
+            ["Go to directory"] = "Перейти в директорию",
             ["EDITOR"] = "РЕДАКТОР",
-            ["Format document"] = "Форматировать документ",
             ["Save  Ctrl+S"] = "Сохранить  Ctrl+S",
             ["Close tab"] = "Закрыть вкладку",
             ["TERMINAL"] = "ТЕРМИНАЛ",
@@ -196,9 +247,15 @@ public static class UiLocalization
             ["Restart DewVPS Studio now to install the update? If you choose later, the prepared update will be applied on the next launch."] = "Перезапустить DewVPS Studio сейчас для установки обновления? Если выбрать позже, подготовленное обновление будет применено при следующем запуске."
         };
 
+    // Several English labels can legitimately translate to the same Russian word.
+    // Group before building the reverse map so a harmless translation collision
+    // can never crash application startup. The first declared source string wins
+    // deterministically; user-facing labels below are kept distinct where practical.
     private static readonly IReadOnlyDictionary<string, string> RussianToEnglish =
-        EnglishToRussian.Where(pair => !string.Equals(pair.Key, pair.Value, StringComparison.Ordinal))
-            .ToDictionary(pair => pair.Value, pair => pair.Key, StringComparer.Ordinal);
+        EnglishToRussian
+            .Where(pair => !string.Equals(pair.Key, pair.Value, StringComparison.Ordinal))
+            .GroupBy(pair => pair.Value, StringComparer.Ordinal)
+            .ToDictionary(group => group.Key, group => group.First().Key, StringComparer.Ordinal);
 
     public static bool IsRussian => _language == "ru";
 
@@ -313,6 +370,10 @@ public static class UiLocalization
             }
             if (value.StartsWith("Loaded ", StringComparison.Ordinal) && value.Contains(" saved server profile", StringComparison.Ordinal))
                 return "Загружено профилей серверов: " + value["Loaded ".Length..].Split(' ')[0];
+            if (value.StartsWith("Enter a new name for '", StringComparison.Ordinal) && value.EndsWith("':", StringComparison.Ordinal))
+                return "Введите новое имя для " + value["Enter a new name for '".Length..^2] + ":";
+            if (value.StartsWith("Renamed ", StringComparison.Ordinal) && value.Contains(" to ", StringComparison.Ordinal))
+                return "Переименовано: " + value["Renamed ".Length..];
             if (value.StartsWith("Created remote file: ", StringComparison.Ordinal))
                 return "Создан удалённый файл: " + value["Created remote file: ".Length..];
             if (value.StartsWith("Created remote folder: ", StringComparison.Ordinal))
@@ -333,6 +394,8 @@ public static class UiLocalization
             }
             if (value.StartsWith("Saved server profile: ", StringComparison.Ordinal))
                 return "Профиль сервера сохранён: " + value["Saved server profile: ".Length..];
+            if (value.StartsWith("Removed saved server: ", StringComparison.Ordinal))
+                return "Удалён сохранённый сервер: " + value["Removed saved server: ".Length..];
             if (value.StartsWith("Update ", StringComparison.Ordinal) && value.EndsWith(" ready — will apply next launch", StringComparison.Ordinal))
                 return "Обновление " + value["Update ".Length..^" ready — will apply next launch".Length] + " готово — установится при следующем запуске";
         }
@@ -396,6 +459,10 @@ public static class UiLocalization
                 var version = value["Версия ".Length..markerIndex];
                 return $"Version {version} has been downloaded and verified.\n\nRestart DewVPS Studio now to install the update? If you choose later, the prepared update will be applied on the next launch.";
             }
+            if (value.StartsWith("Введите новое имя для ", StringComparison.Ordinal))
+                return "Enter a new name for " + value["Введите новое имя для ".Length..];
+            if (value.StartsWith("Переименовано: ", StringComparison.Ordinal))
+                return "Renamed " + value["Переименовано: ".Length..];
             if (value.StartsWith("Создан удалённый файл: ", StringComparison.Ordinal))
                 return "Created remote file: " + value["Создан удалённый файл: ".Length..];
             if (value.StartsWith("Создана удалённая папка: ", StringComparison.Ordinal))
@@ -404,6 +471,8 @@ public static class UiLocalization
                 return "Deleted remote entry: " + value["Удалён объект: ".Length..];
             if (value.StartsWith("Профиль сервера сохранён: ", StringComparison.Ordinal))
                 return "Saved server profile: " + value["Профиль сервера сохранён: ".Length..];
+            if (value.StartsWith("Удалён сохранённый сервер: ", StringComparison.Ordinal))
+                return "Removed saved server: " + value["Удалён сохранённый сервер: ".Length..];
         }
 
         return value;

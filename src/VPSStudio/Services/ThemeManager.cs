@@ -8,43 +8,43 @@ namespace VPSStudio.Services;
 public static class ThemeManager
 {
     public static bool IsLight { get; private set; }
-    public static IBrush DialogBackground => Brush.Parse(IsLight ? "#FFFFFF" : "#151F2B");
-    public static IBrush PrimaryText => Brush.Parse(IsLight ? "#1C2938" : "#E4EAF2");
+    public static IBrush DialogBackground => Brush.Parse(IsLight ? "#FFFFFF" : "#142033");
+    public static IBrush PrimaryText => Brush.Parse(IsLight ? "#1C2938" : "#EAF1FA");
     public static IBrush SecondaryText => Brush.Parse(IsLight ? "#52657B" : "#AABBD0");
-    public static IBrush MutedText => Brush.Parse(IsLight ? "#66788E" : "#91A2B8");
+    public static IBrush MutedText => Brush.Parse(IsLight ? "#687B91" : "#8FA4BE");
 
     private static readonly IReadOnlyDictionary<string, string> DarkPalette = new Dictionary<string, string>
     {
-        ["AppBackgroundBrush"] = "#101720",
-        ["HeaderBackgroundBrush"] = "#141D29",
-        ["PanelBackgroundBrush"] = "#151F2B",
-        ["EditorBackgroundBrush"] = "#111923",
-        ["PanelHeaderBackgroundBrush"] = "#172230",
-        ["TerminalBackgroundBrush"] = "#131C27",
-        ["BorderBrush"] = "#29384B",
-        ["PrimaryTextBrush"] = "#E4EAF2",
-        ["SecondaryTextBrush"] = "#D2DFED",
-        ["MutedTextBrush"] = "#91A2B8",
-        ["ControlBackgroundBrush"] = "#202B3A",
-        ["ControlHoverBrush"] = "#2B3B50",
-        ["SelectionBackgroundBrush"] = "#263A51"
+        ["AppBackgroundBrush"] = "#0D1420",
+        ["HeaderBackgroundBrush"] = "#111B29",
+        ["PanelBackgroundBrush"] = "#142033",
+        ["EditorBackgroundBrush"] = "#0F1826",
+        ["PanelHeaderBackgroundBrush"] = "#18263A",
+        ["TerminalBackgroundBrush"] = "#0D1724",
+        ["BorderBrush"] = "#293B55",
+        ["PrimaryTextBrush"] = "#EAF1FA",
+        ["SecondaryTextBrush"] = "#C8D6E8",
+        ["MutedTextBrush"] = "#8FA4BE",
+        ["ControlBackgroundBrush"] = "#1D2B40",
+        ["ControlHoverBrush"] = "#2A3D58",
+        ["SelectionBackgroundBrush"] = "#254B70"
     };
 
     private static readonly IReadOnlyDictionary<string, string> LightPalette = new Dictionary<string, string>
     {
-        ["AppBackgroundBrush"] = "#F3F6FB",
+        ["AppBackgroundBrush"] = "#F2F5FA",
         ["HeaderBackgroundBrush"] = "#FFFFFF",
         ["PanelBackgroundBrush"] = "#FFFFFF",
         ["EditorBackgroundBrush"] = "#F8FAFD",
-        ["PanelHeaderBackgroundBrush"] = "#EDF2F8",
+        ["PanelHeaderBackgroundBrush"] = "#EAF0F7",
         ["TerminalBackgroundBrush"] = "#F8FAFD",
-        ["BorderBrush"] = "#D6E0EB",
+        ["BorderBrush"] = "#D7E1EC",
         ["PrimaryTextBrush"] = "#1C2938",
         ["SecondaryTextBrush"] = "#34465B",
-        ["MutedTextBrush"] = "#66788E",
-        ["ControlBackgroundBrush"] = "#E8EEF5",
+        ["MutedTextBrush"] = "#687B91",
+        ["ControlBackgroundBrush"] = "#EAF0F7",
         ["ControlHoverBrush"] = "#DCE7F2",
-        ["SelectionBackgroundBrush"] = "#D9E9F8"
+        ["SelectionBackgroundBrush"] = "#D8E9FA"
     };
 
     private static readonly IReadOnlyDictionary<string, (string Normal, string Hover, string Border, string Status)> Accents =

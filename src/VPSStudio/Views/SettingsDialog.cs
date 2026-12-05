@@ -209,7 +209,7 @@ public sealed class SettingsDialog : Window
         {
             using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));
             using var client = new HttpClient { Timeout = Timeout.InfiniteTimeSpan };
-            client.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue("DewVPS-Studio", "0.5.0"));
+            client.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue("DewVPS-Studio", "0.6.0"));
             client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/vnd.github+json"));
             using var response = await client.GetAsync(
                 "https://api.github.com/repos/Dark-Developer-c/VPS-Studio/releases?per_page=8",
@@ -307,7 +307,7 @@ public sealed class SettingsDialog : Window
     }
 
     public static Task<AppPreferences?> ShowAsync(Window owner, AppPreferences current,
-        string currentVersion = "0.5.0", Func<Task>? checkForUpdates = null)
+        string currentVersion = "0.6.0", Func<Task>? checkForUpdates = null)
     {
         var dialog = new SettingsDialog(current, currentVersion, checkForUpdates);
         return dialog.ShowDialog<AppPreferences?>(owner);

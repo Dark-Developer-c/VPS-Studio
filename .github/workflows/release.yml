@@ -37,7 +37,7 @@ jobs:
         run: |
           $version = $env:GITHUB_REF_NAME.TrimStart('v')
           if ($version -notmatch '^\d+\.\d+\.\d+([-.][0-9A-Za-z.-]+)?$') {
-            throw "Tag '$env:GITHUB_REF_NAME' must look like v0.5.0"
+            throw "Tag '$env:GITHUB_REF_NAME' must look like v0.6.0"
           }
           "value=$version" >> $env:GITHUB_OUTPUT
 
@@ -70,6 +70,7 @@ jobs:
             'pack',
             '--packId', 'DewwBit.DewVPSStudio',
             '--packVersion', '${{ steps.version.outputs.value }}',
+            '--runtime', 'win-x64',
             '--packDir', '.\publish\win-x64',
             '--mainExe', 'DewVPSStudio.exe',
             '--packTitle', 'DewVPS Studio',
@@ -83,6 +84,9 @@ jobs:
             $hasPassword = -not [string]::IsNullOrWhiteSpace($env:WINDOWS_SIGNING_PFX_PASSWORD)
             if ($hasCertificate -xor $hasPassword) {
               throw 'Both WINDOWS_SIGNING_PFX_BASE64 and WINDOWS_SIGNING_PFX_PASSWORD must be configured together.'
+            }
+            if (-not $hasCertificate -or -not $hasPassword) {
+              throw 'A trusted Authenticode certificate is required for public releases. Configure WINDOWS_SIGNING_PFX_BASE64 and WINDOWS_SIGNING_PFX_PASSWORD in GitHub Actions Secrets.'
             }
             if ($hasCertificate -and $hasPassword) {
               $sdkBin = Join-Path ${env:ProgramFiles(x86)} 'Windows Kits\10\bin'
@@ -109,6 +113,21 @@ jobs:
 
             & vpk @packArgs
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+            if ($hasCertificate -and $hasPassword) {
+              $setup = Get-ChildItem -LiteralPath .\Releases -Filter '*Setup.exe' -File | Select-Object -First 1
+              if (-not $setup) { throw 'Velopack did not create a Setup.exe.' }
+              $signature = Get-AuthenticodeSignature -LiteralPath $setup.FullName
+              if ($signature.Status -ne 'Valid') {
+                throw "Installer Authenticode signature is invalid: $($signature.Status) $($signature.StatusMessage)"
+              }
+              $appExe = Join-Path (Resolve-Path .\publish\win-x64).Path 'DewVPSStudio.exe'
+              $appSignature = Get-AuthenticodeSignature -LiteralPath $appExe
+              if ($appSignature.Status -ne 'Valid') {
+                throw "Application Authenticode signature is invalid: $($appSignature.Status) $($appSignature.StatusMessage)"
+              }
+              Write-Host "Verified signed installer and application: $($signature.SignerCertificate.Subject)"
+            }
           }
           finally {
             if ($certificatePath -and (Test-Path $certificatePath)) {
