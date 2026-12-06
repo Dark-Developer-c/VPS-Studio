@@ -185,7 +185,7 @@
                           Background="{DynamicResource TerminalBackgroundBrush}">
               <SelectableTextBlock x:Name="TerminalOutput" TextWrapping="NoWrap"
                                    FontFamily="Cascadia Code,Consolas,monospace" FontSize="12"
-                                   Foreground="#D7E0EA" Padding="14,9" />
+                                   Foreground="#E5D7DD" Padding="14,9" />
             </ScrollViewer>
             <Grid Grid.Row="2" ColumnDefinitions="Auto,*,Auto" Margin="11,0,11,9" MinHeight="62">
               <TextBlock Text="❯" Foreground="{DynamicResource AccentBorderBrush}" FontSize="14"
