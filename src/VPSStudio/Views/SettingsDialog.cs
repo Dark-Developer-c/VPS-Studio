@@ -40,15 +40,15 @@ public sealed class SettingsDialog : Window
         MinHeight = 570;
         CanResize = true;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
-        Background = Brush.Parse(current.Theme == "light" ? "#F3F6FB" : "#151F2B");
+        Background = Brush.Parse(current.Theme == "light" ? "#F3F6FB" : "#17151B");
         Foreground = Brush.Parse(current.Theme == "light" ? "#1C2938" : "#E4EAF2");
 
         Fill(_language, "English", "Русский");
         _language.SelectedIndex = current.Language == "ru" ? 1 : 0;
         Fill(_theme, "Dark", "Light");
         _theme.SelectedIndex = current.Theme == "light" ? 1 : 0;
-        Fill(_accent, "Blue", "Purple", "Teal", "Green");
-        _accent.SelectedIndex = current.Accent switch { "purple" => 1, "teal" => 2, "green" => 3, _ => 0 };
+        Fill(_accent, "Crimson", "Red", "Green");
+        _accent.SelectedIndex = current.Accent switch { "red" => 1, "green" => 2, _ => 0 };
 
         Fill(_editorFont, "Cascadia Code", "Consolas", "JetBrains Mono", "Fira Code");
         _editorFont.SelectedItem = current.EditorFontFamily;
@@ -267,7 +267,7 @@ public sealed class SettingsDialog : Window
     {
         Language = _language.SelectedIndex == 1 ? "ru" : "en",
         Theme = _theme.SelectedIndex == 1 ? "light" : "dark",
-        Accent = _accent.SelectedIndex switch { 1 => "purple", 2 => "teal", 3 => "green", _ => "blue" },
+        Accent = _accent.SelectedIndex switch { 1 => "red", 2 => "green", _ => "crimson" },
         EditorFontFamily = _editorFont.SelectedItem?.ToString() ?? current.EditorFontFamily,
         EditorFontSize = double.TryParse(_editorSize.SelectedItem?.ToString(), out var size) ? size : current.EditorFontSize,
         EditorTheme = _editorTheme.SelectedIndex switch { 1 => "light", 2 => "midnight", _ => "dark" },
