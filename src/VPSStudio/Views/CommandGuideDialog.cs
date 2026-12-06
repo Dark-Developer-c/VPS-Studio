@@ -38,7 +38,7 @@ public sealed class CommandGuideDialog : Window
         Foreground = Brush.Parse("#F3EDF0");
         Content = BuildLayout();
         _search.TextChanged += (_, _) => RenderEntries();
-        KeyDown += OnDialogKeyDown;
+        AddHandler(InputElement.KeyDownEvent, OnDialogKeyDown, RoutingStrategies.Tunnel);
         SelectCategory(_activeCategory);
     }
 
