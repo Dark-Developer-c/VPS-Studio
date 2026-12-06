@@ -40,8 +40,8 @@ public sealed class SettingsDialog : Window
         MinHeight = 570;
         CanResize = true;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
-        Background = Brush.Parse(current.Theme == "light" ? "#F3F6FB" : "#17151B");
-        Foreground = Brush.Parse(current.Theme == "light" ? "#1C2938" : "#E4EAF2");
+        Background = Brush.Parse(current.Theme == "light" ? "#F8F3F4" : "#17151B");
+        Foreground = Brush.Parse(current.Theme == "light" ? "#281D21" : "#F4EDF0");
 
         Fill(_language, "English", "Русский");
         _language.SelectedIndex = current.Language == "ru" ? 1 : 0;
@@ -54,7 +54,7 @@ public sealed class SettingsDialog : Window
         _editorFont.SelectedItem = current.EditorFontFamily;
         Fill(_editorSize, "9", "10", "11", "12", "13", "14", "15", "16", "18", "20", "22", "24", "28");
         _editorSize.SelectedItem = ((int)Math.Round(current.EditorFontSize)).ToString();
-        Fill(_editorTheme, "Dark+", "Light+", "Midnight Blue");
+        Fill(_editorTheme, "Dark+", "Light+", "Midnight Crimson");
         _editorTheme.SelectedIndex = current.EditorTheme switch { "light" => 1, "midnight" => 2, _ => 0 };
         Fill(_tabSize, "2", "4", "8");
         _tabSize.SelectedItem = current.EditorTabSize.ToString();
@@ -69,7 +69,7 @@ public sealed class SettingsDialog : Window
         {
             Text = UiLocalization.T("Customize the workspace, code editor and update settings."),
             FontSize = 12,
-            Foreground = Brush.Parse(current.Theme == "light" ? "#66788E" : "#91A2B8"),
+            Foreground = Brush.Parse(current.Theme == "light" ? "#846F78" : "#927F88"),
             TextWrapping = TextWrapping.Wrap
         });
         root.Children.Add(heading);
