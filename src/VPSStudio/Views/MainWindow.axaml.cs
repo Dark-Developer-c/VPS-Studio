@@ -129,7 +129,7 @@ public partial class MainWindow : Window
         RemoteFilesList.DoubleTapped += OnRemoteFilesDoubleTapped;
         RemoteFilesList.KeyDown += OnRemoteFilesKeyDown;
         EditorTabs.SelectionChanged += OnEditorTabSelectionChanged;
-        KeyDown += OnWindowKeyDown;
+        AddHandler(InputElement.KeyDownEvent, OnWindowKeyDown, RoutingStrategies.Tunnel);
         SizeChanged += OnMainWindowSizeChanged;
         Closed += (_, _) =>
         {
@@ -1185,7 +1185,7 @@ public partial class MainWindow : Window
     private (string Background, string Foreground, string LineNumbers, bool IsLight) GetEditorPalette()
         => _preferences.EditorTheme switch
         {
-            "light" => ("#FFFFFF", "#1E2937", "#788494", true),
+            "light" => ("#FFFFFF", "#281D21", "#846F78", true),
             "midnight" => ("#100C11", "#F3E9EE", "#7B5D68", false),
             _ => ("#1E1E1E", "#D4D4D4", "#858585", false)
         };
