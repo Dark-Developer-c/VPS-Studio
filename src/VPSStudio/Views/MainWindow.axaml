@@ -111,12 +111,12 @@
                       Content="↵" ToolTip.Tip="Go to directory" Margin="5,0,0,0" IsEnabled="False" />
             </Grid>
             <Grid Grid.Row="1" Margin="8,0,8,7" ColumnDefinitions="*,*,*,*,*,*">
-              <Button x:Name="NewFileButton" Classes="iconButton" Content="＋" ToolTip.Tip="Create file" Margin="2" HorizontalAlignment="Center" IsEnabled="False" />
-              <Button x:Name="NewFolderButton" Grid.Column="1" Classes="iconButton" Content="▰" ToolTip.Tip="Create folder" Margin="2" HorizontalAlignment="Center" IsEnabled="False" />
-              <Button x:Name="UploadButton" Grid.Column="2" Classes="iconButton" Content="↑" ToolTip.Tip="Upload files from this PC" Margin="2" HorizontalAlignment="Center" IsEnabled="False" />
-              <Button x:Name="DownloadButton" Grid.Column="3" Classes="iconButton" Content="↓" ToolTip.Tip="Download selected file" Margin="2" HorizontalAlignment="Center" IsEnabled="False" />
-              <Button x:Name="RenameRemoteButton" Grid.Column="4" Classes="iconButton" Content="✎" ToolTip.Tip="Rename selected entry (F2)" Margin="2" HorizontalAlignment="Center" IsEnabled="False" />
-              <Button x:Name="DeleteRemoteButton" Grid.Column="5" Classes="iconButton danger" Content="×" ToolTip.Tip="Delete selected entry" Margin="2" HorizontalAlignment="Center" IsEnabled="False" />
+              <Button x:Name="NewFileButton" Classes="iconButton toolbarIcon" Content="＋" ToolTip.Tip="Create file" Margin="2" HorizontalAlignment="Center" IsEnabled="False" />
+              <Button x:Name="NewFolderButton" Grid.Column="1" Classes="iconButton toolbarIcon" Content="▰" ToolTip.Tip="Create folder" Margin="2" HorizontalAlignment="Center" IsEnabled="False" />
+              <Button x:Name="UploadButton" Grid.Column="2" Classes="iconButton toolbarIcon" Content="↑" ToolTip.Tip="Upload files from this PC" Margin="2" HorizontalAlignment="Center" IsEnabled="False" />
+              <Button x:Name="DownloadButton" Grid.Column="3" Classes="iconButton toolbarIcon" Content="↓" ToolTip.Tip="Download selected file" Margin="2" HorizontalAlignment="Center" IsEnabled="False" />
+              <Button x:Name="RenameRemoteButton" Grid.Column="4" Classes="iconButton toolbarIcon" Content="✎" ToolTip.Tip="Rename selected entry (F2)" Margin="2" HorizontalAlignment="Center" IsEnabled="False" />
+              <Button x:Name="DeleteRemoteButton" Grid.Column="5" Classes="iconButton toolbarIcon danger" Content="×" ToolTip.Tip="Delete selected entry" Margin="2" HorizontalAlignment="Center" IsEnabled="False" />
             </Grid>
             <ListBox x:Name="RemoteFilesList" Grid.Row="2" Margin="7,0,7,9" />
           </Grid>
