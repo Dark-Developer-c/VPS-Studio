@@ -11,6 +11,8 @@ public static class UiLocalization
         new Dictionary<string, string>(StringComparer.Ordinal)
         {
             ["DewVPS Studio"] = "DewVPS Studio",
+            ["⌘ Commands"] = "⌘ Команды",
+            ["Git, Docker, NGINX and NPM reference (Ctrl+G / Ctrl+D / Ctrl+N)"] = "Справочник Git, Docker, NGINX и NPM (Ctrl+G / Ctrl+D / Ctrl+N)",
             ["＋  Add server"] = "＋  Добавить сервер",
             ["＋ Add"] = "＋ Добавить",
             ["↗ Connect"] = "↗ Подключить",
@@ -163,6 +165,8 @@ public static class UiLocalization
             ["Purple"] = "Фиолетовый",
             ["Teal"] = "Бирюзовый",
             ["Green"] = "Зелёный",
+            ["Crimson"] = "Малиновый",
+            ["Red"] = "Красный",
             ["Cancel"] = "Отмена",
             ["Save settings"] = "Сохранить настройки",
             ["Settings saved"] = "Настройки сохранены",
