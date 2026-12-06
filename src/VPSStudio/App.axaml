@@ -3,23 +3,23 @@
              x:Class="VPSStudio.App"
              RequestedThemeVariant="Dark">
   <Application.Resources>
-    <SolidColorBrush x:Key="AppBackgroundBrush" Color="#0D1420" />
-    <SolidColorBrush x:Key="HeaderBackgroundBrush" Color="#111B29" />
-    <SolidColorBrush x:Key="PanelBackgroundBrush" Color="#142033" />
-    <SolidColorBrush x:Key="EditorBackgroundBrush" Color="#0F1826" />
-    <SolidColorBrush x:Key="PanelHeaderBackgroundBrush" Color="#18263A" />
-    <SolidColorBrush x:Key="TerminalBackgroundBrush" Color="#0D1724" />
-    <SolidColorBrush x:Key="BorderBrush" Color="#293B55" />
-    <SolidColorBrush x:Key="PrimaryTextBrush" Color="#EAF1FA" />
-    <SolidColorBrush x:Key="SecondaryTextBrush" Color="#C8D6E8" />
-    <SolidColorBrush x:Key="MutedTextBrush" Color="#8FA4BE" />
-    <SolidColorBrush x:Key="ControlBackgroundBrush" Color="#1D2B40" />
-    <SolidColorBrush x:Key="ControlHoverBrush" Color="#2A3D58" />
-    <SolidColorBrush x:Key="SelectionBackgroundBrush" Color="#254B70" />
-    <SolidColorBrush x:Key="AccentBrush" Color="#246CB4" />
-    <SolidColorBrush x:Key="AccentHoverBrush" Color="#2D82D2" />
-    <SolidColorBrush x:Key="AccentBorderBrush" Color="#3989D7" />
-    <SolidColorBrush x:Key="StatusBarBrush" Color="#1E5F93" />
+    <SolidColorBrush x:Key="AppBackgroundBrush" Color="#0B0B10" />
+    <SolidColorBrush x:Key="HeaderBackgroundBrush" Color="#121116" />
+    <SolidColorBrush x:Key="PanelBackgroundBrush" Color="#17151B" />
+    <SolidColorBrush x:Key="EditorBackgroundBrush" Color="#101015" />
+    <SolidColorBrush x:Key="PanelHeaderBackgroundBrush" Color="#1B171E" />
+    <SolidColorBrush x:Key="TerminalBackgroundBrush" Color="#0C0D11" />
+    <SolidColorBrush x:Key="BorderBrush" Color="#33242C" />
+    <SolidColorBrush x:Key="PrimaryTextBrush" Color="#F4EDF0" />
+    <SolidColorBrush x:Key="SecondaryTextBrush" Color="#D1C2C7" />
+    <SolidColorBrush x:Key="MutedTextBrush" Color="#927F88" />
+    <SolidColorBrush x:Key="ControlBackgroundBrush" Color="#211B21" />
+    <SolidColorBrush x:Key="ControlHoverBrush" Color="#322129" />
+    <SolidColorBrush x:Key="SelectionBackgroundBrush" Color="#492330" />
+    <SolidColorBrush x:Key="AccentBrush" Color="#B72E45" />
+    <SolidColorBrush x:Key="AccentHoverBrush" Color="#D13D50" />
+    <SolidColorBrush x:Key="AccentBorderBrush" Color="#E05263" />
+    <SolidColorBrush x:Key="StatusBarBrush" Color="#48212C" />
     <SolidColorBrush x:Key="AccentForegroundBrush" Color="#FFFFFF" />
   </Application.Resources>
 
@@ -86,8 +86,8 @@
       <Setter Property="BorderBrush" Value="{DynamicResource AccentBorderBrush}" />
     </Style>
     <Style Selector="Button.danger">
-      <Setter Property="Background" Value="#3B252B" />
-      <Setter Property="BorderBrush" Value="#69404A" />
+      <Setter Property="Background" Value="#3D2028" />
+      <Setter Property="BorderBrush" Value="#74404A" />
       <Setter Property="Foreground" Value="#F2C5CC" />
     </Style>
     <Style Selector="Button.danger:pointerover">
