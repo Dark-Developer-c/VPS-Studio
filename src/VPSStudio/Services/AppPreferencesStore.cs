@@ -51,12 +51,11 @@ public sealed class AppPreferencesStore
     {
         preferences.Language = string.Equals(preferences.Language ?? "en", "ru", StringComparison.OrdinalIgnoreCase) ? "ru" : "en";
         preferences.Theme = (preferences.Theme ?? "dark").ToLowerInvariant() == "light" ? "light" : "dark";
-        preferences.Accent = (preferences.Accent ?? "blue").ToLowerInvariant() switch
+        preferences.Accent = (preferences.Accent ?? "crimson").ToLowerInvariant() switch
         {
-            "purple" => "purple",
-            "teal" => "teal",
+            "red" => "red",
             "green" => "green",
-            _ => "blue"
+            _ => "crimson"
         };
         preferences.EditorFontFamily = preferences.EditorFontFamily?.Trim() switch
         {
