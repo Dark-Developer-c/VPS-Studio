@@ -17,8 +17,8 @@
           <Border Width="36" Height="36" CornerRadius="10">
             <Border.Background>
               <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
-                <GradientStop Color="#53B9FF" Offset="0" />
-                <GradientStop Color="#205A98" Offset="1" />
+                <GradientStop Color="#D9576A" Offset="0" />
+                <GradientStop Color="#702438" Offset="1" />
               </LinearGradientBrush>
             </Border.Background>
             <TextBlock Text="D" FontSize="21" FontWeight="Bold" Foreground="White"
@@ -32,7 +32,7 @@
           </StackPanel>
           <Border Background="{DynamicResource ControlBackgroundBrush}" CornerRadius="9"
                   Padding="8,4" Margin="3,0,0,0">
-            <TextBlock x:Name="AppVersionHeader" Text="v0.6.0" FontSize="10"
+            <TextBlock x:Name="AppVersionHeader" Text="v0.7.0" FontSize="10"
                        Foreground="{DynamicResource SecondaryTextBrush}" VerticalAlignment="Center" />
           </Border>
         </StackPanel>
@@ -54,6 +54,8 @@
                   ToolTip.Tip="Connect to selected server" IsEnabled="False" />
           <Button x:Name="DisconnectButton" Classes="quiet" Content="Disconnect"
                   ToolTip.Tip="Disconnect from server" IsEnabled="False" />
+          <Button x:Name="CommandHelpButton" Classes="quiet" Content="⌘ Commands"
+                  ToolTip.Tip="Git, Docker, NGINX and NPM reference (Ctrl+G / Ctrl+D / Ctrl+N)" />
           <Button x:Name="SettingsButton" Classes="quiet" Content="⚙  Settings" ToolTip.Tip="Preferences" />
         </StackPanel>
       </Grid>
@@ -208,13 +210,13 @@
     <Border Grid.Row="2" Background="{DynamicResource StatusBarBrush}">
       <Grid ColumnDefinitions="*,Auto" Margin="12,0">
         <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-          <Border Width="6" Height="6" CornerRadius="3" Background="#B8E5FF" />
+          <Border Width="6" Height="6" CornerRadius="3" Background="#A6DDB8" />
           <TextBlock x:Name="StatusText" Text="Ready" FontSize="10" Foreground="#FFFFFF" VerticalAlignment="Center" />
         </StackPanel>
         <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="14" VerticalAlignment="Center">
-          <TextBlock Text="SSH · SFTP" FontSize="10" Foreground="#D8EDFF" />
+          <TextBlock Text="SSH · SFTP" FontSize="10" Foreground="#F2DDE2" />
           <TextBlock Text="UTF-8" FontSize="10" Foreground="#D8EDFF" />
-          <TextBlock x:Name="AppVersionStatus" Text="DewVPS Studio 0.6.0" FontSize="10" Foreground="#D8EDFF" />
+          <TextBlock x:Name="AppVersionStatus" Text="DewVPS Studio 0.7.0" FontSize="10" Foreground="#D8EDFF" />
         </StackPanel>
       </Grid>
     </Border>
