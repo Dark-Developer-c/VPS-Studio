@@ -167,6 +167,7 @@ public static class UiLocalization
             ["Green"] = "Зелёный",
             ["Crimson"] = "Малиновый",
             ["Red"] = "Красный",
+            ["Midnight Crimson"] = "Полуночный малиновый",
             ["Cancel"] = "Отмена",
             ["Save settings"] = "Сохранить настройки",
             ["Settings saved"] = "Настройки сохранены",
