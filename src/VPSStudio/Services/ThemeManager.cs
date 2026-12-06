@@ -8,26 +8,26 @@ namespace VPSStudio.Services;
 public static class ThemeManager
 {
     public static bool IsLight { get; private set; }
-    public static IBrush DialogBackground => Brush.Parse(IsLight ? "#FFFFFF" : "#142033");
-    public static IBrush PrimaryText => Brush.Parse(IsLight ? "#1C2938" : "#EAF1FA");
+    public static IBrush DialogBackground => Brush.Parse(IsLight ? "#FFFFFF" : "#17151B");
+    public static IBrush PrimaryText => Brush.Parse(IsLight ? "#1C2938" : "#F4EDF0");
     public static IBrush SecondaryText => Brush.Parse(IsLight ? "#52657B" : "#AABBD0");
-    public static IBrush MutedText => Brush.Parse(IsLight ? "#687B91" : "#8FA4BE");
+    public static IBrush MutedText => Brush.Parse(IsLight ? "#687B91" : "#927F88");
 
     private static readonly IReadOnlyDictionary<string, string> DarkPalette = new Dictionary<string, string>
     {
-        ["AppBackgroundBrush"] = "#0D1420",
-        ["HeaderBackgroundBrush"] = "#111B29",
-        ["PanelBackgroundBrush"] = "#142033",
-        ["EditorBackgroundBrush"] = "#0F1826",
-        ["PanelHeaderBackgroundBrush"] = "#18263A",
-        ["TerminalBackgroundBrush"] = "#0D1724",
-        ["BorderBrush"] = "#293B55",
-        ["PrimaryTextBrush"] = "#EAF1FA",
-        ["SecondaryTextBrush"] = "#C8D6E8",
-        ["MutedTextBrush"] = "#8FA4BE",
-        ["ControlBackgroundBrush"] = "#1D2B40",
-        ["ControlHoverBrush"] = "#2A3D58",
-        ["SelectionBackgroundBrush"] = "#254B70"
+        ["AppBackgroundBrush"] = "#0B0B10",
+        ["HeaderBackgroundBrush"] = "#121116",
+        ["PanelBackgroundBrush"] = "#17151B",
+        ["EditorBackgroundBrush"] = "#101015",
+        ["PanelHeaderBackgroundBrush"] = "#1B171E",
+        ["TerminalBackgroundBrush"] = "#0C0D11",
+        ["BorderBrush"] = "#33242C",
+        ["PrimaryTextBrush"] = "#F4EDF0",
+        ["SecondaryTextBrush"] = "#D1C2C7",
+        ["MutedTextBrush"] = "#927F88",
+        ["ControlBackgroundBrush"] = "#211B21",
+        ["ControlHoverBrush"] = "#322129",
+        ["SelectionBackgroundBrush"] = "#492330"
     };
 
     private static readonly IReadOnlyDictionary<string, string> LightPalette = new Dictionary<string, string>
@@ -50,10 +50,11 @@ public static class ThemeManager
     private static readonly IReadOnlyDictionary<string, (string Normal, string Hover, string Border, string Status)> Accents =
         new Dictionary<string, (string, string, string, string)>(StringComparer.OrdinalIgnoreCase)
         {
-            ["blue"] = ("#246CB4", "#2D82D2", "#3989D7", "#1E5F93"),
+            ["crimson"] = ("#B72E45", "#D13D50", "#E05263", "#48212C"),
+            ["red"] = ("#A92335", "#C83245", "#E04D5C", "#451A25"),
             ["purple"] = ("#7252B5", "#8668CA", "#A18BDD", "#513B82"),
             ["teal"] = ("#16858B", "#20A5AB", "#55BFC3", "#11666B"),
-            ["green"] = ("#2F8052", "#3B9963", "#67B982", "#245F3D")
+            ["green"] = ("#28784B", "#32945B", "#59B879", "#1E5336")
         };
 
     public static void Apply(AppPreferences preferences)
@@ -69,7 +70,7 @@ public static class ThemeManager
         foreach (var pair in palette)
             app.Resources[pair.Key] = new SolidColorBrush(Color.Parse(pair.Value));
 
-        var accent = Accents.TryGetValue(preferences.Accent, out var selected) ? selected : Accents["blue"];
+        var accent = Accents.TryGetValue(preferences.Accent, out var selected) ? selected : Accents["crimson"];
         app.Resources["AccentBrush"] = new SolidColorBrush(Color.Parse(accent.Normal));
         app.Resources["AccentHoverBrush"] = new SolidColorBrush(Color.Parse(accent.Hover));
         app.Resources["AccentBorderBrush"] = new SolidColorBrush(Color.Parse(accent.Border));
