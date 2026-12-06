@@ -9,9 +9,9 @@ public static class ThemeManager
 {
     public static bool IsLight { get; private set; }
     public static IBrush DialogBackground => Brush.Parse(IsLight ? "#FFFFFF" : "#17151B");
-    public static IBrush PrimaryText => Brush.Parse(IsLight ? "#1C2938" : "#F4EDF0");
+    public static IBrush PrimaryText => Brush.Parse(IsLight ? "#281D21" : "#F4EDF0");
     public static IBrush SecondaryText => Brush.Parse(IsLight ? "#514148" : "#D1C2C7");
-    public static IBrush MutedText => Brush.Parse(IsLight ? "#687B91" : "#927F88");
+    public static IBrush MutedText => Brush.Parse(IsLight ? "#846F78" : "#927F88");
 
     private static readonly IReadOnlyDictionary<string, string> DarkPalette = new Dictionary<string, string>
     {
@@ -35,11 +35,11 @@ public static class ThemeManager
         ["AppBackgroundBrush"] = "#F8F3F4",
         ["HeaderBackgroundBrush"] = "#FFFFFF",
         ["PanelBackgroundBrush"] = "#FFFFFF",
-        ["EditorBackgroundBrush"] = "#F8FAFD",
+        ["EditorBackgroundBrush"] = "#FFF9FA",
         ["PanelHeaderBackgroundBrush"] = "#F4E9EC",
         ["TerminalBackgroundBrush"] = "#FFF9FA",
         ["BorderBrush"] = "#E6D3D9",
-        ["PrimaryTextBrush"] = "#1C2938",
+        ["PrimaryTextBrush"] = "#281D21",
         ["SecondaryTextBrush"] = "#514148",
         ["MutedTextBrush"] = "#846F78",
         ["ControlBackgroundBrush"] = "#F5EAED",
