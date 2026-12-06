@@ -3,24 +3,27 @@
              x:Class="VPSStudio.App"
              RequestedThemeVariant="Dark">
   <Application.Resources>
-    <SolidColorBrush x:Key="AppBackgroundBrush" Color="#0D1420" />
-    <SolidColorBrush x:Key="HeaderBackgroundBrush" Color="#111B29" />
-    <SolidColorBrush x:Key="PanelBackgroundBrush" Color="#142033" />
-    <SolidColorBrush x:Key="EditorBackgroundBrush" Color="#0F1826" />
-    <SolidColorBrush x:Key="PanelHeaderBackgroundBrush" Color="#18263A" />
-    <SolidColorBrush x:Key="TerminalBackgroundBrush" Color="#0D1724" />
-    <SolidColorBrush x:Key="BorderBrush" Color="#293B55" />
-    <SolidColorBrush x:Key="PrimaryTextBrush" Color="#EAF1FA" />
-    <SolidColorBrush x:Key="SecondaryTextBrush" Color="#C8D6E8" />
-    <SolidColorBrush x:Key="MutedTextBrush" Color="#8FA4BE" />
-    <SolidColorBrush x:Key="ControlBackgroundBrush" Color="#1D2B40" />
-    <SolidColorBrush x:Key="ControlHoverBrush" Color="#2A3D58" />
-    <SolidColorBrush x:Key="SelectionBackgroundBrush" Color="#254B70" />
-    <SolidColorBrush x:Key="AccentBrush" Color="#246CB4" />
-    <SolidColorBrush x:Key="AccentHoverBrush" Color="#2D82D2" />
-    <SolidColorBrush x:Key="AccentBorderBrush" Color="#3989D7" />
-    <SolidColorBrush x:Key="StatusBarBrush" Color="#1E5F93" />
+    <SolidColorBrush x:Key="AppBackgroundBrush" Color="#0B0B10" />
+    <SolidColorBrush x:Key="HeaderBackgroundBrush" Color="#121116" />
+    <SolidColorBrush x:Key="PanelBackgroundBrush" Color="#17151B" />
+    <SolidColorBrush x:Key="EditorBackgroundBrush" Color="#101015" />
+    <SolidColorBrush x:Key="PanelHeaderBackgroundBrush" Color="#1B171E" />
+    <SolidColorBrush x:Key="TerminalBackgroundBrush" Color="#0C0D11" />
+    <SolidColorBrush x:Key="BorderBrush" Color="#33242C" />
+    <SolidColorBrush x:Key="PrimaryTextBrush" Color="#F4EDF0" />
+    <SolidColorBrush x:Key="SecondaryTextBrush" Color="#D1C2C7" />
+    <SolidColorBrush x:Key="MutedTextBrush" Color="#927F88" />
+    <SolidColorBrush x:Key="ControlBackgroundBrush" Color="#211B21" />
+    <SolidColorBrush x:Key="ControlHoverBrush" Color="#322129" />
+    <SolidColorBrush x:Key="SelectionBackgroundBrush" Color="#492330" />
+    <SolidColorBrush x:Key="AccentBrush" Color="#B72E45" />
+    <SolidColorBrush x:Key="AccentHoverBrush" Color="#D13D50" />
+    <SolidColorBrush x:Key="AccentBorderBrush" Color="#E05263" />
+    <SolidColorBrush x:Key="StatusBarBrush" Color="#48212C" />
     <SolidColorBrush x:Key="AccentForegroundBrush" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="DangerBrush" Color="#F08A98" />
+    <SolidColorBrush x:Key="DangerHoverBrush" Color="#44232B" />
+    <SolidColorBrush x:Key="DangerBorderBrush" Color="#74404A" />
   </Application.Resources>
 
   <Application.Styles>
@@ -30,7 +33,8 @@
     <Style Selector="Window">
       <Setter Property="Background" Value="{DynamicResource AppBackgroundBrush}" />
       <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}" />
-      <Setter Property="FontFamily" Value="Segoe UI, sans-serif" />
+      <Setter Property="FontFamily" Value="{DynamicResource UiFontFamily}" />
+      <Setter Property="FontSize" Value="{DynamicResource UiFontSize}" />
     </Style>
 
     <Style Selector="TextBlock.sectionTitle">
@@ -43,25 +47,25 @@
       <Setter Property="Opacity" Value="1" />
       <Setter Property="Transitions">
         <Transitions>
-          <DoubleTransition Property="Opacity" Duration="0:0:0.20" />
+          <DoubleTransition Property="Opacity" Duration="{DynamicResource AnimationDuration}" />
         </Transitions>
       </Setter>
     </Style>
 
     <Style Selector="Button">
-      <Setter Property="Background" Value="{DynamicResource ControlBackgroundBrush}" />
+      <Setter Property="Background" Value="{DynamicResource ButtonDefaultBackgroundBrush}" />
       <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}" />
-      <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
-      <Setter Property="BorderThickness" Value="1" />
-      <Setter Property="Padding" Value="11,7" />
-      <Setter Property="CornerRadius" Value="8" />
-      <Setter Property="FontSize" Value="12" />
-      <Setter Property="MinHeight" Value="32" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ButtonDefaultBorderBrush}" />
+      <Setter Property="BorderThickness" Value="{DynamicResource ButtonDefaultBorderThickness}" />
+      <Setter Property="Padding" Value="{DynamicResource ButtonPadding}" />
+      <Setter Property="CornerRadius" Value="{DynamicResource ControlCornerRadius}" />
+      <Setter Property="FontSize" Value="{DynamicResource ButtonFontSize}" />
+      <Setter Property="MinHeight" Value="{DynamicResource ButtonMinHeight}" />
       <Setter Property="Transitions">
         <Transitions>
-          <BrushTransition Property="Background" Duration="0:0:0.14" />
-          <BrushTransition Property="BorderBrush" Duration="0:0:0.14" />
-          <DoubleTransition Property="Opacity" Duration="0:0:0.14" />
+          <BrushTransition Property="Background" Duration="{DynamicResource AnimationDuration}" />
+          <BrushTransition Property="BorderBrush" Duration="{DynamicResource AnimationDuration}" />
+          <DoubleTransition Property="Opacity" Duration="{DynamicResource AnimationDuration}" />
         </Transitions>
       </Setter>
     </Style>
@@ -86,8 +90,8 @@
       <Setter Property="BorderBrush" Value="{DynamicResource AccentBorderBrush}" />
     </Style>
     <Style Selector="Button.danger">
-      <Setter Property="Background" Value="#3B252B" />
-      <Setter Property="BorderBrush" Value="#69404A" />
+      <Setter Property="Background" Value="#3D2028" />
+      <Setter Property="BorderBrush" Value="#74404A" />
       <Setter Property="Foreground" Value="#F2C5CC" />
     </Style>
     <Style Selector="Button.danger:pointerover">
@@ -97,20 +101,60 @@
     <Style Selector="Button.quiet">
       <Setter Property="Background" Value="Transparent" />
       <Setter Property="BorderBrush" Value="Transparent" />
-      <Setter Property="Padding" Value="8,5" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Padding" Value="{DynamicResource ButtonPadding}" />
     </Style>
     <Style Selector="Button.quiet:pointerover">
       <Setter Property="Background" Value="{DynamicResource ControlHoverBrush}" />
       <Setter Property="BorderBrush" Value="{DynamicResource ControlHoverBrush}" />
     </Style>
+    <Style Selector="Button.toolbarButton">
+      <Setter Property="MinHeight" Value="{DynamicResource ButtonMinHeight}" />
+      <Setter Property="Padding" Value="{DynamicResource ToolbarButtonPadding}" />
+      <Setter Property="CornerRadius" Value="{DynamicResource ControlCornerRadius}" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
     <Style Selector="Button.iconButton">
       <Setter Property="Padding" Value="0" />
-      <Setter Property="MinWidth" Value="30" />
-      <Setter Property="Width" Value="30" />
-      <Setter Property="Height" Value="30" />
-      <Setter Property="FontSize" Value="14" />
+      <Setter Property="MinWidth" Value="{DynamicResource IconButtonSize}" />
+      <Setter Property="Width" Value="{DynamicResource IconButtonSize}" />
+      <Setter Property="Height" Value="{DynamicResource IconButtonSize}" />
+      <Setter Property="FontSize" Value="{DynamicResource ButtonFontSize}" />
       <Setter Property="HorizontalContentAlignment" Value="Center" />
       <Setter Property="VerticalContentAlignment" Value="Center" />
+      <Setter Property="CornerRadius" Value="{DynamicResource ControlCornerRadius}" />
+    </Style>
+    <Style Selector="Button.serverRemove">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Foreground" Value="{DynamicResource DangerBrush}" />
+    </Style>
+    <Style Selector="Button.serverRemove:pointerover">
+      <Setter Property="Background" Value="{DynamicResource DangerHoverBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource DangerBorderBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="Foreground" Value="{DynamicResource DangerBrush}" />
+    </Style>
+    <Style Selector="Button.serverRemove:pressed">
+      <Setter Property="Opacity" Value="0.72" />
+    </Style>
+    <Style Selector="Button.toolbarIcon">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}" />
+    </Style>
+    <Style Selector="Button.toolbarIcon:pointerover">
+      <Setter Property="Background" Value="{DynamicResource ControlHoverBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource AccentBorderBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}" />
+    </Style>
+    <Style Selector="Button.toolbarIcon.danger:pointerover">
+      <Setter Property="Background" Value="{DynamicResource DangerHoverBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource DangerBorderBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource DangerBrush}" />
     </Style>
     <Style Selector="Button.runButton">
       <Setter Property="MinWidth" Value="104" />
@@ -128,8 +172,8 @@
       <Setter Property="CornerRadius" Value="6" />
       <Setter Property="Transitions">
         <Transitions>
-          <BrushTransition Property="Background" Duration="0:0:0.14" />
-          <BrushTransition Property="BorderBrush" Duration="0:0:0.14" />
+          <BrushTransition Property="Background" Duration="{DynamicResource AnimationDuration}" />
+          <BrushTransition Property="BorderBrush" Duration="{DynamicResource AnimationDuration}" />
         </Transitions>
       </Setter>
     </Style>
@@ -143,10 +187,10 @@
       <Setter Property="BorderThickness" Value="1" />
       <Setter Property="CaretBrush" Value="{DynamicResource AccentBorderBrush}" />
       <Setter Property="FontFamily" Value="Cascadia Code, Consolas, monospace" />
-      <Setter Property="FontSize" Value="12" />
-      <Setter Property="Padding" Value="10,8" />
+      <Setter Property="FontSize" Value="{DynamicResource ControlFontSize}" />
+      <Setter Property="Padding" Value="{DynamicResource ButtonPadding}" />
       <Setter Property="MinHeight" Value="56" />
-      <Setter Property="CornerRadius" Value="7" />
+      <Setter Property="CornerRadius" Value="{DynamicResource ControlCornerRadius}" />
     </Style>
     <Style Selector="TextBox.terminalInput:focus">
       <Setter Property="BorderBrush" Value="{DynamicResource AccentBorderBrush}" />
@@ -158,13 +202,13 @@
       <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}" />
     </Style>
     <Style Selector="ListBoxItem">
-      <Setter Property="Padding" Value="10,8" />
-      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="Padding" Value="{DynamicResource ListItemPadding}" />
+      <Setter Property="CornerRadius" Value="{DynamicResource ControlCornerRadius}" />
       <Setter Property="Margin" Value="2,1" />
       <Setter Property="Transitions">
         <Transitions>
-          <BrushTransition Property="Background" Duration="0:0:0.13" />
-          <BrushTransition Property="BorderBrush" Duration="0:0:0.13" />
+          <BrushTransition Property="Background" Duration="{DynamicResource AnimationDuration}" />
+          <BrushTransition Property="BorderBrush" Duration="{DynamicResource AnimationDuration}" />
         </Transitions>
       </Setter>
     </Style>
@@ -185,13 +229,13 @@
     <Style Selector="TabItem">
       <Setter Property="Background" Value="{DynamicResource PanelHeaderBackgroundBrush}" />
       <Setter Property="Foreground" Value="{DynamicResource MutedTextBrush}" />
-      <Setter Property="Padding" Value="11,6" />
-      <Setter Property="FontSize" Value="11" />
+      <Setter Property="Padding" Value="{DynamicResource ButtonPadding}" />
+      <Setter Property="FontSize" Value="{DynamicResource ControlFontSize}" />
       <Setter Property="MinHeight" Value="32" />
       <Setter Property="Transitions">
         <Transitions>
-          <BrushTransition Property="Background" Duration="0:0:0.14" />
-          <BrushTransition Property="Foreground" Duration="0:0:0.14" />
+          <BrushTransition Property="Background" Duration="{DynamicResource AnimationDuration}" />
+          <BrushTransition Property="Foreground" Duration="{DynamicResource AnimationDuration}" />
         </Transitions>
       </Setter>
     </Style>
@@ -210,8 +254,8 @@
       <Setter Property="Opacity" Value="0.8" />
       <Setter Property="Transitions">
         <Transitions>
-          <BrushTransition Property="Background" Duration="0:0:0.12" />
-          <DoubleTransition Property="Opacity" Duration="0:0:0.12" />
+          <BrushTransition Property="Background" Duration="{DynamicResource AnimationDuration}" />
+          <DoubleTransition Property="Opacity" Duration="{DynamicResource AnimationDuration}" />
         </Transitions>
       </Setter>
     </Style>

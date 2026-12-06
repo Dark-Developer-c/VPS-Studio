@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using VPSStudio.Models;
 
 namespace VPSStudio.Services;
@@ -50,14 +51,69 @@ public sealed class AppPreferencesStore
     private static void Normalize(AppPreferences preferences)
     {
         preferences.Language = string.Equals(preferences.Language ?? "en", "ru", StringComparison.OrdinalIgnoreCase) ? "ru" : "en";
-        preferences.Theme = (preferences.Theme ?? "dark").ToLowerInvariant() == "light" ? "light" : "dark";
-        preferences.Accent = (preferences.Accent ?? "blue").ToLowerInvariant() switch
+        preferences.Theme = (preferences.Theme ?? "dark").ToLowerInvariant() switch
         {
-            "purple" => "purple",
-            "teal" => "teal",
-            "green" => "green",
-            _ => "blue"
+            "light" => "light",
+            "oled" => "oled",
+            "warm" => "warm",
+            _ => "dark"
         };
+        preferences.Accent = (preferences.Accent ?? "crimson").ToLowerInvariant() switch
+        {
+            "red" => "red",
+            "green" => "green",
+            "violet" => "violet",
+            "amber" => "amber",
+            "rose" => "rose",
+            "custom" => "custom",
+            _ => "crimson"
+        };
+        preferences.CustomAccentHex = Regex.IsMatch(preferences.CustomAccentHex ?? string.Empty, "^#[0-9A-Fa-f]{6}$")
+            ? preferences.CustomAccentHex
+            : "#E05263";
+
+        preferences.UiFontFamily = preferences.UiFontFamily?.Trim() switch
+        {
+            "Aptos" => "Aptos",
+            "Arial" => "Arial",
+            "Tahoma" => "Tahoma",
+            _ => "Segoe UI"
+        };
+        preferences.UiFontSize = double.IsFinite(preferences.UiFontSize)
+            ? Math.Clamp(preferences.UiFontSize, 10, 16) : 12;
+        preferences.UiScale = double.IsFinite(preferences.UiScale)
+            ? Math.Clamp(preferences.UiScale, 0.85, 1.20) : 1.0;
+        preferences.UiDensity = (preferences.UiDensity ?? "comfortable").ToLowerInvariant() switch
+        {
+            "compact" => "compact",
+            "spacious" => "spacious",
+            _ => "comfortable"
+        };
+        preferences.CornerStyle = (preferences.CornerStyle ?? "soft").ToLowerInvariant() switch
+        {
+            "sharp" => "sharp",
+            "rounded" => "rounded",
+            _ => "soft"
+        };
+        preferences.ButtonStyle = (preferences.ButtonStyle ?? "filled").ToLowerInvariant() switch
+        {
+            "outline" => "outline",
+            "minimal" => "minimal",
+            _ => "filled"
+        };
+        preferences.MotionStyle = (preferences.MotionStyle ?? "subtle").ToLowerInvariant() switch
+        {
+            "off" => "off",
+            "expressive" => "expressive",
+            _ => "subtle"
+        };
+        preferences.SurfaceContrast = (preferences.SurfaceContrast ?? "normal").ToLowerInvariant() switch
+        {
+            "low" => "low",
+            "high" => "high",
+            _ => "normal"
+        };
+
         preferences.EditorFontFamily = preferences.EditorFontFamily?.Trim() switch
         {
             "Consolas" => "Consolas",
