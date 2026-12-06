@@ -129,7 +129,7 @@ public sealed class SettingsDialog : Window
 
         var preview = new Border
         {
-            BorderBrush = Brush.Parse("#53657A"),
+            BorderBrush = Brush.Parse("#69515B"),
             BorderThickness = new Thickness(1),
             CornerRadius = new CornerRadius(8),
             Padding = new Thickness(14),
@@ -145,8 +145,8 @@ public sealed class SettingsDialog : Window
         {
             var light = _editorTheme.SelectedIndex == 1;
             var midnight = _editorTheme.SelectedIndex == 2;
-            preview.Background = Brush.Parse(light ? "#FFFFFF" : midnight ? "#0B1420" : "#1E1E1E");
-            previewText.Foreground = Brush.Parse(light ? "#24364A" : "#D4E5F8");
+            preview.Background = Brush.Parse(light ? "#FFFFFF" : midnight ? "#100C11" : "#1E1E1E");
+            previewText.Foreground = Brush.Parse(light ? "#281D21" : "#F3E9EE");
             previewText.FontFamily = new FontFamily(_editorFont.SelectedItem?.ToString() ?? "Cascadia Code");
             previewText.FontSize = double.TryParse(_editorSize.SelectedItem?.ToString(), out var previewSize) ? previewSize : 13;
         }
@@ -209,7 +209,7 @@ public sealed class SettingsDialog : Window
         {
             using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));
             using var client = new HttpClient { Timeout = Timeout.InfiniteTimeSpan };
-            client.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue("DewVPS-Studio", "0.6.0"));
+            client.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue("DewVPS-Studio", "0.7.0"));
             client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/vnd.github+json"));
             using var response = await client.GetAsync(
                 "https://api.github.com/repos/Dark-Developer-c/VPS-Studio/releases?per_page=8",
@@ -243,7 +243,7 @@ public sealed class SettingsDialog : Window
                 row.Children.Add(open);
                 _releaseList.Items.Add(new Border
                 {
-                    BorderBrush = Brush.Parse("#334155"), BorderThickness = new Thickness(0, 0, 0, 1),
+                    BorderBrush = Brush.Parse("#49343D"), BorderThickness = new Thickness(0, 0, 0, 1),
                     Padding = new Thickness(2), Child = row
                 });
                 count++;
