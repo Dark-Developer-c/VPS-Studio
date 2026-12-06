@@ -85,6 +85,7 @@ public partial class MainWindow : Window
         WorkspaceGrid.ColumnDefinitions[0].Width = new GridLength(Math.Clamp(_preferences.ExplorerWidth, 230, 420));
         ExplorerSectionsGrid.RowDefinitions[1].Height = new GridLength(Math.Clamp(_preferences.ServerListHeight, 140, 700));
         EditorTerminalGrid.RowDefinitions[2].Height = new GridLength(Math.Clamp(_preferences.TerminalHeight, 150, 600));
+        ApplyWorkspacePreferences();
         var appVersion = Assembly.GetEntryAssembly()?.GetName().Version?.ToString(3) ?? "0.7.0";
         AppVersionHeader.Text = $"v{appVersion}";
         AppVersionStatus.Text = $"DewVPS Studio {appVersion}";
@@ -208,10 +209,7 @@ public partial class MainWindow : Window
             var removeButton = new Button
             {
                 Content = "×",
-                Classes = { "iconButton", "danger" },
-                Width = 28,
-                MinWidth = 28,
-                Height = 28,
+                Classes = { "iconButton", "serverRemove" },
                 FontSize = 17,
                 Margin = new Thickness(5, 0, 0, 0),
                 VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center,
@@ -1232,6 +1230,7 @@ public partial class MainWindow : Window
             ThemeManager.Apply(_preferences);
             ApplyEditorThemeToOpenDocuments();
             UiLocalization.Apply(this);
+            ApplyWorkspacePreferences();
             if (refreshHome)
             {
                 AddHomeTab();
@@ -1730,12 +1729,19 @@ public partial class MainWindow : Window
     private void OnMainWindowSizeChanged(object? sender, SizeChangedEventArgs e)
         => ApplyResponsiveHeaderLayout();
 
+    private void ApplyWorkspacePreferences()
+    {
+        StatusBar.IsVisible = _preferences.ShowStatusBar;
+        RootGrid.RowDefinitions[2].Height = _preferences.ShowStatusBar ? new GridLength(28) : new GridLength(0);
+        ApplyResponsiveHeaderLayout();
+    }
+
     private void ApplyResponsiveHeaderLayout()
     {
         var width = Bounds.Width > 0 ? Bounds.Width : Width;
         var compact = width < 1080;
         var veryCompact = width < 850;
-        HeaderWorkspaceInfo.IsVisible = !compact;
+        HeaderWorkspaceInfo.IsVisible = !compact && _preferences.ShowWorkspaceInfo;
         AddServerButton.Content = UiLocalization.T(veryCompact ? "＋" : compact ? "＋ Add" : "＋  Add server");
         ConnectButton.Content = UiLocalization.T(veryCompact ? "↗" : compact ? "↗ Connect" : "↗  Connect");
         DisconnectButton.Content = UiLocalization.T(compact ? "⏻" : "Disconnect");
