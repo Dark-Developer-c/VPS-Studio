@@ -1186,7 +1186,7 @@ public partial class MainWindow : Window
         => _preferences.EditorTheme switch
         {
             "light" => ("#FFFFFF", "#1E2937", "#788494", true),
-            "midnight" => ("#0B1420", "#DCE7F5", "#60748C", false),
+            "midnight" => ("#100C11", "#F3E9EE", "#7B5D68", false),
             _ => ("#1E1E1E", "#D4D4D4", "#858585", false)
         };
 
