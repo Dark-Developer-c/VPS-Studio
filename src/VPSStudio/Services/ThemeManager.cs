@@ -10,7 +10,7 @@ public static class ThemeManager
     public static bool IsLight { get; private set; }
     public static IBrush DialogBackground => Brush.Parse(IsLight ? "#FFFFFF" : "#17151B");
     public static IBrush PrimaryText => Brush.Parse(IsLight ? "#1C2938" : "#F4EDF0");
-    public static IBrush SecondaryText => Brush.Parse(IsLight ? "#52657B" : "#AABBD0");
+    public static IBrush SecondaryText => Brush.Parse(IsLight ? "#514148" : "#D1C2C7");
     public static IBrush MutedText => Brush.Parse(IsLight ? "#687B91" : "#927F88");
 
     private static readonly IReadOnlyDictionary<string, string> DarkPalette = new Dictionary<string, string>
@@ -32,19 +32,19 @@ public static class ThemeManager
 
     private static readonly IReadOnlyDictionary<string, string> LightPalette = new Dictionary<string, string>
     {
-        ["AppBackgroundBrush"] = "#F2F5FA",
+        ["AppBackgroundBrush"] = "#F8F3F4",
         ["HeaderBackgroundBrush"] = "#FFFFFF",
         ["PanelBackgroundBrush"] = "#FFFFFF",
         ["EditorBackgroundBrush"] = "#F8FAFD",
-        ["PanelHeaderBackgroundBrush"] = "#EAF0F7",
-        ["TerminalBackgroundBrush"] = "#F8FAFD",
-        ["BorderBrush"] = "#D7E1EC",
+        ["PanelHeaderBackgroundBrush"] = "#F4E9EC",
+        ["TerminalBackgroundBrush"] = "#FFF9FA",
+        ["BorderBrush"] = "#E6D3D9",
         ["PrimaryTextBrush"] = "#1C2938",
-        ["SecondaryTextBrush"] = "#34465B",
-        ["MutedTextBrush"] = "#687B91",
-        ["ControlBackgroundBrush"] = "#EAF0F7",
-        ["ControlHoverBrush"] = "#DCE7F2",
-        ["SelectionBackgroundBrush"] = "#D8E9FA"
+        ["SecondaryTextBrush"] = "#514148",
+        ["MutedTextBrush"] = "#846F78",
+        ["ControlBackgroundBrush"] = "#F5EAED",
+        ["ControlHoverBrush"] = "#EEDDE2",
+        ["SelectionBackgroundBrush"] = "#F2D8DF"
     };
 
     private static readonly IReadOnlyDictionary<string, (string Normal, string Hover, string Border, string Status)> Accents =
@@ -52,8 +52,6 @@ public static class ThemeManager
         {
             ["crimson"] = ("#B72E45", "#D13D50", "#E05263", "#48212C"),
             ["red"] = ("#A92335", "#C83245", "#E04D5C", "#451A25"),
-            ["purple"] = ("#7252B5", "#8668CA", "#A18BDD", "#513B82"),
-            ["teal"] = ("#16858B", "#20A5AB", "#55BFC3", "#11666B"),
             ["green"] = ("#28784B", "#32945B", "#59B879", "#1E5336")
         };
 
