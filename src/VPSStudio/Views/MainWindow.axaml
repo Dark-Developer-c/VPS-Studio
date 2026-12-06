@@ -43,7 +43,7 @@
                   VerticalAlignment="Center" />
           <TextBlock Text="SSH WORKSPACE" FontSize="10" FontWeight="Bold"
                      Foreground="{DynamicResource MutedTextBrush}" VerticalAlignment="Center" />
-          <TextBlock Text="/" Foreground="#51647C" VerticalAlignment="Center" />
+          <TextBlock Text="/" Foreground="#775C66" VerticalAlignment="Center" />
           <TextBlock x:Name="HeaderConnectionName" Text="No server selected" FontSize="11"
                      Foreground="{DynamicResource SecondaryTextBrush}" VerticalAlignment="Center" />
         </StackPanel>
@@ -215,8 +215,8 @@
         </StackPanel>
         <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="14" VerticalAlignment="Center">
           <TextBlock Text="SSH · SFTP" FontSize="10" Foreground="#F2DDE2" />
-          <TextBlock Text="UTF-8" FontSize="10" Foreground="#D8EDFF" />
-          <TextBlock x:Name="AppVersionStatus" Text="DewVPS Studio 0.7.0" FontSize="10" Foreground="#D8EDFF" />
+          <TextBlock Text="UTF-8" FontSize="10" Foreground="#F2DDE2" />
+          <TextBlock x:Name="AppVersionStatus" Text="DewVPS Studio 0.7.0" FontSize="10" Foreground="#F2DDE2" />
         </StackPanel>
       </Grid>
     </Border>
