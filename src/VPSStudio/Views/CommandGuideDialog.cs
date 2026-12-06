@@ -3,7 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
-using Avalonia.Platform;
+using VPSStudio.Services;
 
 namespace VPSStudio.Views;
 
@@ -25,7 +25,7 @@ public sealed class CommandGuideDialog : Window
 
     private CommandGuideDialog(string initialCategory)
     {
-        _isRussian = Services.UiLocalization.IsRussian;
+        _isRussian = UiLocalization.IsRussian;
         _activeCategory = Categories.Contains(initialCategory, StringComparer.OrdinalIgnoreCase) ? initialCategory : "All";
         Title = _isRussian ? "Справочник команд · DewVPS Studio" : "Command reference · DewVPS Studio";
         Width = 1040;
@@ -584,20 +584,20 @@ public sealed class CommandGuideDialog : Window
         Add("NGINX", "Reverse proxy to an app", "Настроить reverse proxy",
             "Typical HTTP reverse proxy block for a local application listening on port 8080.",
             "Типовой блок reverse proxy для приложения, доступного локально на порту 8080.",
-            """location / {
+            @"location / {
     proxy_pass http://127.0.0.1:8080;
     proxy_http_version 1.1;
     proxy_set_header Host $host;
     proxy_set_header X-Real-IP $remote_addr;
     proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
     proxy_set_header X-Forwarded-Proto $scheme;
-}""",
+}",
             "For WebSocket applications, also configure Upgrade and Connection headers in the location block.",
             "Для приложений с WebSocket дополнительно настройте заголовки Upgrade и Connection.");
         Add("NGINX", "Create a simple site block", "Создать конфигурацию домена",
             "HTTP virtual host for a static frontend built into a directory such as /var/www/example.com.",
             "HTTP virtual host для статического frontend в каталоге наподобие /var/www/example.com.",
-            """server {
+            @"server {
     listen 80;
     server_name example.com www.example.com;
     root /var/www/example.com;
@@ -605,7 +605,7 @@ public sealed class CommandGuideDialog : Window
     location / {
         try_files $uri $uri/ /index.html;
     }
-}""",
+}",
             "Replace the domain and document root. For a single-page app, the final index.html fallback is important.",
             "Замените домен и путь к сайту. Для SPA важен fallback на index.html.");
         Add("NGINX", "Read access and error logs", "Посмотреть access и error логи",
@@ -654,6 +654,10 @@ public sealed class CommandGuideDialog : Window
             "Не меняйте порты VPN и приложений, не проверив текущую конфигурацию сервера.", true);
 
         // NPM: Node Package Manager, frontend builds and Node-based deployment.
+        Add("NPM", "What NPM is", "Что такое NPM",
+            "NPM is the Node Package Manager: it installs JavaScript packages, manages package-lock.json and runs project scripts. It is not the same thing as PM2.",
+            "NPM — Node Package Manager: он устанавливает JavaScript-пакеты, управляет package-lock.json и запускает скрипты проекта. Это не то же самое, что PM2.",
+            "npm --help\nnpm help install\nnpm run");
         Add("NPM", "Check Node.js and npm versions", "Проверить версии Node.js и npm",
             "Confirm that the expected Node.js runtime and package manager are installed.",
             "Проверяет, что установлены ожидаемые версии Node.js и пакетного менеджера.",
