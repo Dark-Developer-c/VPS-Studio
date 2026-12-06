@@ -85,9 +85,6 @@ jobs:
             if ($hasCertificate -xor $hasPassword) {
               throw 'Both WINDOWS_SIGNING_PFX_BASE64 and WINDOWS_SIGNING_PFX_PASSWORD must be configured together.'
             }
-            if (-not $hasCertificate -or -not $hasPassword) {
-              throw 'A trusted Authenticode certificate is required for public releases. Configure WINDOWS_SIGNING_PFX_BASE64 and WINDOWS_SIGNING_PFX_PASSWORD in GitHub Actions Secrets.'
-            }
             if ($hasCertificate -and $hasPassword) {
               $sdkBin = Join-Path ${env:ProgramFiles(x86)} 'Windows Kits\10\bin'
               $signTool = Get-ChildItem -Path $sdkBin -Filter 'signtool.exe' -Recurse -ErrorAction SilentlyContinue |

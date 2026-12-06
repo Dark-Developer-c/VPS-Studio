@@ -2,7 +2,7 @@ name: Validate DewVPS Studio
 
 on:
   push:
-    branches: [Main, main, master]
+    branches: [Main, main, master, 'feature/**']
   pull_request:
     branches: [Main, main, master]
 

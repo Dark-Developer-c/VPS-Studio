@@ -42,6 +42,8 @@ public partial class MainWindow : Window
     private TextBlock? _greetingText;
     private int _greetingIndex;
     private readonly StringBuilder _terminalRawBuffer = new();
+    private readonly DispatcherTimer _nginxShortcutTimer = new() { Interval = TimeSpan.FromMilliseconds(850) };
+    private bool _nginxShortcutPending;
 
     private static readonly string[] InternationalGreetings =
     {
@@ -83,12 +85,20 @@ public partial class MainWindow : Window
         WorkspaceGrid.ColumnDefinitions[0].Width = new GridLength(Math.Clamp(_preferences.ExplorerWidth, 230, 420));
         ExplorerSectionsGrid.RowDefinitions[1].Height = new GridLength(Math.Clamp(_preferences.ServerListHeight, 140, 700));
         EditorTerminalGrid.RowDefinitions[2].Height = new GridLength(Math.Clamp(_preferences.TerminalHeight, 150, 600));
-        var appVersion = Assembly.GetEntryAssembly()?.GetName().Version?.ToString(3) ?? "0.6.0";
+        ApplyWorkspacePreferences();
+        var appVersion = Assembly.GetEntryAssembly()?.GetName().Version?.ToString(3) ?? "0.7.0";
         AppVersionHeader.Text = $"v{appVersion}";
         AppVersionStatus.Text = $"DewVPS Studio {appVersion}";
 
         // CommandInputTextBox intercepts Enter before base TextBox handling.
         TerminalInput.CommandKeyDown += OnTerminalInputKeyDown;
+        _nginxShortcutTimer.Tick += (_, _) =>
+        {
+            _nginxShortcutTimer.Stop();
+            if (!_nginxShortcutPending) return;
+            _nginxShortcutPending = false;
+            OpenCommandGuide("NGINX");
+        };
 
         AddServerButton.Click += OnAddServerClick;
         AddServerSmallButton.Click += OnAddServerClick;
@@ -115,11 +125,12 @@ public partial class MainWindow : Window
         ClearTerminalButton.Click += (_, _) => ClearTerminalOutput();
         ExecuteScriptButton.Click += async (_, _) => await ExecuteTerminalInputAsync();
         SettingsButton.Click += OnSettingsClick;
+        CommandHelpButton.Click += (_, _) => OpenCommandGuide("All");
         ServerList.SelectionChanged += OnServerSelectionChanged;
         RemoteFilesList.DoubleTapped += OnRemoteFilesDoubleTapped;
         RemoteFilesList.KeyDown += OnRemoteFilesKeyDown;
         EditorTabs.SelectionChanged += OnEditorTabSelectionChanged;
-        KeyDown += OnWindowKeyDown;
+        AddHandler(InputElement.KeyDownEvent, OnWindowKeyDown, RoutingStrategies.Tunnel);
         SizeChanged += OnMainWindowSizeChanged;
         Closed += (_, _) =>
         {
@@ -133,6 +144,8 @@ public partial class MainWindow : Window
                 try { _preferencesStore.Save(_preferences); } catch { /* Window close must remain reliable. */ }
             }
             _greetingTimer?.Stop();
+            _nginxShortcutTimer.Stop();
+            _nginxShortcutPending = false;
             DisconnectSession();
         };
         Opened += (sender, args) =>
@@ -196,10 +209,7 @@ public partial class MainWindow : Window
             var removeButton = new Button
             {
                 Content = "×",
-                Classes = { "iconButton", "danger" },
-                Width = 28,
-                MinWidth = 28,
-                Height = 28,
+                Classes = { "iconButton", "serverRemove" },
                 FontSize = 17,
                 Margin = new Thickness(5, 0, 0, 0),
                 VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center,
@@ -798,7 +808,7 @@ public partial class MainWindow : Window
         line.Children.Add(new TextBlock
         {
             Text = entry.IsDirectory ? "▰" : "▤",
-            Foreground = entry.IsDirectory ? Brush.Parse("#D7BA7D") : Brush.Parse("#75BEFF"),
+            Foreground = entry.IsDirectory ? Brush.Parse("#D7BA7D") : Brush.Parse("#DE8997"),
             FontSize = 14,
             Width = 18,
             VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center
@@ -1173,8 +1183,8 @@ public partial class MainWindow : Window
     private (string Background, string Foreground, string LineNumbers, bool IsLight) GetEditorPalette()
         => _preferences.EditorTheme switch
         {
-            "light" => ("#FFFFFF", "#1E2937", "#788494", true),
-            "midnight" => ("#0B1420", "#DCE7F5", "#60748C", false),
+            "light" => ("#FFFFFF", "#281D21", "#846F78", true),
+            "midnight" => ("#100C11", "#F3E9EE", "#7B5D68", false),
             _ => ("#1E1E1E", "#D4D4D4", "#858585", false)
         };
 
@@ -1204,7 +1214,7 @@ public partial class MainWindow : Window
 
     private async void OnSettingsClick(object? sender, RoutedEventArgs e)
     {
-        var appVersion = Assembly.GetEntryAssembly()?.GetName().Version?.ToString(3) ?? "0.6.0";
+        var appVersion = Assembly.GetEntryAssembly()?.GetName().Version?.ToString(3) ?? "0.7.0";
         var updated = await SettingsDialog.ShowAsync(this, _preferences, appVersion, CheckForUpdatesManuallyAsync);
         if (updated is null)
             return;
@@ -1220,6 +1230,7 @@ public partial class MainWindow : Window
             ThemeManager.Apply(_preferences);
             ApplyEditorThemeToOpenDocuments();
             UiLocalization.Apply(this);
+            ApplyWorkspacePreferences();
             if (refreshHome)
             {
                 AddHomeTab();
@@ -1470,7 +1481,50 @@ public partial class MainWindow : Window
 
     private void OnWindowKeyDown(object? sender, KeyEventArgs e)
     {
-        if (e.KeyModifiers.HasFlag(KeyModifiers.Control) && e.Key == Key.S)
+        var controlPressed = e.KeyModifiers.HasFlag(KeyModifiers.Control);
+
+        // Ctrl+N opens NGINX after a short disambiguation window.
+        // Press P immediately after Ctrl+N to open the NPM reference instead.
+        if (_nginxShortcutPending && e.Key == Key.P)
+        {
+            _nginxShortcutTimer.Stop();
+            _nginxShortcutPending = false;
+            e.Handled = true;
+            OpenCommandGuide("NPM");
+            return;
+        }
+
+        if (_nginxShortcutPending)
+        {
+            _nginxShortcutTimer.Stop();
+            _nginxShortcutPending = false;
+            OpenCommandGuide("NGINX");
+        }
+
+        if (controlPressed && e.Key == Key.N)
+        {
+            _nginxShortcutPending = true;
+            _nginxShortcutTimer.Stop();
+            _nginxShortcutTimer.Start();
+            e.Handled = true;
+            return;
+        }
+
+        if (controlPressed && e.Key == Key.G)
+        {
+            e.Handled = true;
+            OpenCommandGuide("Git");
+            return;
+        }
+
+        if (controlPressed && e.Key == Key.D)
+        {
+            e.Handled = true;
+            OpenCommandGuide("Docker");
+            return;
+        }
+
+        if (controlPressed && e.Key == Key.S)
         {
             e.Handled = true;
             _ = SaveCurrentDocumentAsync();
@@ -1486,6 +1540,9 @@ public partial class MainWindow : Window
             OnFormatDocumentClick(this, new RoutedEventArgs());
         }
     }
+
+    private void OpenCommandGuide(string category)
+        => _ = CommandGuideDialog.ShowAsync(this, category);
 
     private StackPanel CreateTabHeader(string title, TabItem targetTab)
     {
@@ -1505,16 +1562,16 @@ public partial class MainWindow : Window
             CornerRadius = new CornerRadius(18),
             Padding = new Thickness(34, 30),
             BorderThickness = new Thickness(1),
-            BorderBrush = Brush.Parse("#31577C"),
+            BorderBrush = Brush.Parse("#603340"),
             Background = new LinearGradientBrush
             {
                 StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative),
                 EndPoint = new RelativePoint(1, 1, RelativeUnit.Relative),
                 GradientStops = new GradientStops
                 {
-                    new GradientStop(Color.Parse("#173B5E"), 0),
-                    new GradientStop(Color.Parse("#17283D"), 0.58),
-                    new GradientStop(Color.Parse("#1B2434"), 1)
+                    new GradientStop(Color.Parse("#351A25"), 0),
+                    new GradientStop(Color.Parse("#21161E"), 0.58),
+                    new GradientStop(Color.Parse("#17141A"), 1)
                 }
             }
         };
@@ -1528,8 +1585,8 @@ public partial class MainWindow : Window
                 EndPoint = new RelativePoint(1, 1, RelativeUnit.Relative),
                 GradientStops = new GradientStops
                 {
-                    new GradientStop(Color.Parse("#55B6FF"), 0),
-                    new GradientStop(Color.Parse("#1F5E9D"), 1)
+                    new GradientStop(Color.Parse("#E36B7D"), 0),
+                    new GradientStop(Color.Parse("#75283E"), 1)
                 }
             },
             Child = new TextBlock { Text = "D", FontSize = 36, FontWeight = FontWeight.Bold, Foreground = Brushes.White,
@@ -1544,14 +1601,14 @@ public partial class MainWindow : Window
         _greetingText = new TextBlock
         {
             Text = InternationalGreetings[0], FontSize = 19, FontWeight = FontWeight.SemiBold,
-            Foreground = Brush.Parse("#9BD3FF"), HorizontalAlignment = HorizontalAlignment.Center,
+            Foreground = Brush.Parse("#E9A0AD"), HorizontalAlignment = HorizontalAlignment.Center,
             Classes = { "heroGreeting" }
         };
         heroContent.Children.Add(_greetingText);
         heroContent.Children.Add(new TextBlock
         {
             Text = UiLocalization.T("A focused workspace for secure server access, remote files and code."),
-            FontSize = 13, Foreground = Brush.Parse("#D0DFED"), TextWrapping = TextWrapping.Wrap,
+            FontSize = 13, Foreground = Brush.Parse("#D6C8CE"), TextWrapping = TextWrapping.Wrap,
             TextAlignment = TextAlignment.Center, MaxWidth = 680, HorizontalAlignment = HorizontalAlignment.Center
         });
         // Wrap welcome actions on narrow windows; keep the connect action compact.
@@ -1651,13 +1708,13 @@ public partial class MainWindow : Window
     private Border CreateHomeFeature(string title, string description, string symbol)
     {
         var panel = new StackPanel { Spacing = 9 };
-        panel.Children.Add(new TextBlock { Text = symbol, FontSize = 22, FontWeight = FontWeight.Bold, Foreground = Brush.Parse("#69B9F5") });
+        panel.Children.Add(new TextBlock { Text = symbol, FontSize = 22, FontWeight = FontWeight.Bold, Foreground = Brush.Parse("#D96A7D") });
         panel.Children.Add(new TextBlock { Text = UiLocalization.T(title), FontSize = 10, FontWeight = FontWeight.Bold, Foreground = ThemeManager.SecondaryText });
         panel.Children.Add(new TextBlock { Text = UiLocalization.T(description), FontSize = 12, LineHeight = 18, TextWrapping = TextWrapping.Wrap, Foreground = ThemeManager.MutedText });
         return new Border
         {
-            Background = (IBrush)(Application.Current?.Resources["PanelBackgroundBrush"] ?? Brush.Parse("#151F2B")),
-            BorderBrush = (IBrush)(Application.Current?.Resources["BorderBrush"] ?? Brush.Parse("#29384B")),
+            Background = (IBrush)(Application.Current?.Resources["PanelBackgroundBrush"] ?? Brush.Parse("#17151B")),
+            BorderBrush = (IBrush)(Application.Current?.Resources["BorderBrush"] ?? Brush.Parse("#33242C")),
             BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(12), Padding = new Thickness(16), Child = panel
         };
     }
@@ -1672,16 +1729,24 @@ public partial class MainWindow : Window
     private void OnMainWindowSizeChanged(object? sender, SizeChangedEventArgs e)
         => ApplyResponsiveHeaderLayout();
 
+    private void ApplyWorkspacePreferences()
+    {
+        StatusBar.IsVisible = _preferences.ShowStatusBar;
+        RootGrid.RowDefinitions[2].Height = _preferences.ShowStatusBar ? new GridLength(28) : new GridLength(0);
+        ApplyResponsiveHeaderLayout();
+    }
+
     private void ApplyResponsiveHeaderLayout()
     {
         var width = Bounds.Width > 0 ? Bounds.Width : Width;
         var compact = width < 1080;
         var veryCompact = width < 850;
-        HeaderWorkspaceInfo.IsVisible = !compact;
+        HeaderWorkspaceInfo.IsVisible = !compact && _preferences.ShowWorkspaceInfo;
         AddServerButton.Content = UiLocalization.T(veryCompact ? "＋" : compact ? "＋ Add" : "＋  Add server");
         ConnectButton.Content = UiLocalization.T(veryCompact ? "↗" : compact ? "↗ Connect" : "↗  Connect");
         DisconnectButton.Content = UiLocalization.T(compact ? "⏻" : "Disconnect");
         SettingsButton.Content = UiLocalization.T(compact ? "⚙" : "⚙  Settings");
+        CommandHelpButton.Content = UiLocalization.T(compact ? "⌘" : "⌘ Commands");
     }
 
     private void SetStatus(string message) => StatusText.Text = UiLocalization.T(message);

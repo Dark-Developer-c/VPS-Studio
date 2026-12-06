@@ -15,6 +15,17 @@ public sealed class SettingsDialog : Window
     private readonly ComboBox _language = new() { MinWidth = 210 };
     private readonly ComboBox _theme = new() { MinWidth = 210 };
     private readonly ComboBox _accent = new() { MinWidth = 210 };
+    private readonly ComboBox _uiFont = new() { MinWidth = 210 };
+    private readonly ComboBox _uiFontSize = new() { MinWidth = 210 };
+    private readonly ComboBox _uiScale = new() { MinWidth = 210 };
+    private readonly ComboBox _density = new() { MinWidth = 210 };
+    private readonly ComboBox _corners = new() { MinWidth = 210 };
+    private readonly ComboBox _buttonStyle = new() { MinWidth = 210 };
+    private readonly ComboBox _motion = new() { MinWidth = 210 };
+    private readonly ComboBox _contrast = new() { MinWidth = 210 };
+    private readonly TextBox _customAccentHex = new() { MinWidth = 210, PlaceholderText = "#E05263" };
+    private readonly CheckBox _showStatusBar = new() { Content = UiLocalization.T("Show status bar") };
+    private readonly CheckBox _showWorkspaceInfo = new() { Content = UiLocalization.T("Show workspace details") };
     private readonly ComboBox _editorFont = new() { MinWidth = 210 };
     private readonly ComboBox _editorSize = new() { MinWidth = 210 };
     private readonly ComboBox _editorTheme = new() { MinWidth = 210 };
@@ -34,27 +45,51 @@ public sealed class SettingsDialog : Window
         _currentVersion = currentVersion;
 
         Title = UiLocalization.T("Preferences");
-        Width = 760;
-        Height = 690;
-        MinWidth = 680;
-        MinHeight = 570;
+        Width = 820;
+        Height = 780;
+        MinWidth = 720;
+        MinHeight = 620;
         CanResize = true;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
-        Background = Brush.Parse(current.Theme == "light" ? "#F3F6FB" : "#151F2B");
-        Foreground = Brush.Parse(current.Theme == "light" ? "#1C2938" : "#E4EAF2");
+        Background = ThemeManager.DialogBackground;
+        Foreground = ThemeManager.PrimaryText;
 
         Fill(_language, "English", "Русский");
         _language.SelectedIndex = current.Language == "ru" ? 1 : 0;
-        Fill(_theme, "Dark", "Light");
-        _theme.SelectedIndex = current.Theme == "light" ? 1 : 0;
-        Fill(_accent, "Blue", "Purple", "Teal", "Green");
-        _accent.SelectedIndex = current.Accent switch { "purple" => 1, "teal" => 2, "green" => 3, _ => 0 };
+        Fill(_theme, "Dark", "Light", "OLED Black", "Warm Graphite");
+        _theme.SelectedIndex = current.Theme switch { "light" => 1, "oled" => 2, "warm" => 3, _ => 0 };
+        Fill(_accent, "Crimson", "Red", "Green", "Violet", "Amber", "Rose", "Custom");
+        _accent.SelectedIndex = current.Accent switch
+        {
+            "red" => 1, "green" => 2, "violet" => 3, "amber" => 4, "rose" => 5, "custom" => 6, _ => 0
+        };
+
+        Fill(_uiFont, "Segoe UI", "Aptos", "Arial", "Tahoma");
+        _uiFont.SelectedItem = current.UiFontFamily;
+        Fill(_uiFontSize, "10", "11", "12", "13", "14", "15", "16");
+        _uiFontSize.SelectedItem = ((int)Math.Round(current.UiFontSize)).ToString();
+        Fill(_uiScale, "90%", "95%", "100%", "105%", "110%", "115%", "120%");
+        _uiScale.SelectedIndex = Math.Clamp((int)Math.Round((current.UiScale - 0.9) / 0.05), 0, 6);
+        Fill(_density, "Compact", "Comfortable", "Spacious");
+        _density.SelectedIndex = current.UiDensity switch { "compact" => 0, "spacious" => 2, _ => 1 };
+        Fill(_corners, "Sharp", "Soft", "Rounded");
+        _corners.SelectedIndex = current.CornerStyle switch { "sharp" => 0, "rounded" => 2, _ => 1 };
+        Fill(_buttonStyle, "Filled", "Outline", "Minimal");
+        _buttonStyle.SelectedIndex = current.ButtonStyle switch { "outline" => 1, "minimal" => 2, _ => 0 };
+        Fill(_motion, "Off", "Subtle", "Expressive");
+        _motion.SelectedIndex = current.MotionStyle switch { "off" => 0, "expressive" => 2, _ => 1 };
+        Fill(_contrast, "Low", "Normal", "High");
+        _contrast.SelectedIndex = current.SurfaceContrast switch { "low" => 0, "high" => 2, _ => 1 };
+        _customAccentHex.Text = current.CustomAccentHex;
+        _showStatusBar.IsChecked = current.ShowStatusBar;
+        _showWorkspaceInfo.IsChecked = current.ShowWorkspaceInfo;
+        ToolTip.SetTip(_customAccentHex, UiLocalization.T("Valid HEX color, for example #E05263"));
 
         Fill(_editorFont, "Cascadia Code", "Consolas", "JetBrains Mono", "Fira Code");
         _editorFont.SelectedItem = current.EditorFontFamily;
         Fill(_editorSize, "9", "10", "11", "12", "13", "14", "15", "16", "18", "20", "22", "24", "28");
         _editorSize.SelectedItem = ((int)Math.Round(current.EditorFontSize)).ToString();
-        Fill(_editorTheme, "Dark+", "Light+", "Midnight Blue");
+        Fill(_editorTheme, "Dark+", "Light+", "Midnight Crimson");
         _editorTheme.SelectedIndex = current.EditorTheme switch { "light" => 1, "midnight" => 2, _ => 0 };
         Fill(_tabSize, "2", "4", "8");
         _tabSize.SelectedItem = current.EditorTabSize.ToString();
@@ -69,7 +104,7 @@ public sealed class SettingsDialog : Window
         {
             Text = UiLocalization.T("Customize the workspace, code editor and update settings."),
             FontSize = 12,
-            Foreground = Brush.Parse(current.Theme == "light" ? "#66788E" : "#91A2B8"),
+            Foreground = Brush.Parse(current.Theme == "light" ? "#846F78" : "#927F88"),
             TextWrapping = TextWrapping.Wrap
         });
         root.Children.Add(heading);
@@ -102,11 +137,39 @@ public sealed class SettingsDialog : Window
 
     private Control BuildGeneralPage()
     {
-        var fields = new StackPanel { Spacing = 17, Margin = new Thickness(18) };
+        var fields = new StackPanel { Spacing = 12, Margin = new Thickness(18) };
+
+        AddGroupHeading(fields, "Workspace appearance");
         AddField(fields, "Interface language", _language);
         AddField(fields, "Appearance", _theme);
         AddField(fields, "Accent color", _accent);
+        AddField(fields, "Custom accent (HEX)", _customAccentHex);
+
+        AddGroupHeading(fields, "Layout and interaction");
+        AddField(fields, "UI font family", _uiFont);
+        AddField(fields, "UI font size", _uiFontSize);
+        AddField(fields, "UI scale", _uiScale);
+        AddField(fields, "Layout density", _density);
+        AddField(fields, "Corner style", _corners);
+        AddField(fields, "Button appearance", _buttonStyle);
+        AddField(fields, "Motion effects", _motion);
+        AddField(fields, "Surface contrast", _contrast);
+        fields.Children.Add(_showStatusBar);
+        fields.Children.Add(_showWorkspaceInfo);
+
         return new ScrollViewer { Content = fields, VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto };
+    }
+
+    private static void AddGroupHeading(Panel parent, string label)
+    {
+        parent.Children.Add(new TextBlock
+        {
+            Text = UiLocalization.T(label),
+            FontSize = 13,
+            FontWeight = FontWeight.SemiBold,
+            Foreground = ThemeManager.PrimaryText,
+            Margin = new Thickness(0, 8, 0, 2)
+        });
     }
 
     private Control BuildCodeFormatPage()
@@ -129,7 +192,7 @@ public sealed class SettingsDialog : Window
 
         var preview = new Border
         {
-            BorderBrush = Brush.Parse("#53657A"),
+            BorderBrush = Brush.Parse("#69515B"),
             BorderThickness = new Thickness(1),
             CornerRadius = new CornerRadius(8),
             Padding = new Thickness(14),
@@ -145,8 +208,8 @@ public sealed class SettingsDialog : Window
         {
             var light = _editorTheme.SelectedIndex == 1;
             var midnight = _editorTheme.SelectedIndex == 2;
-            preview.Background = Brush.Parse(light ? "#FFFFFF" : midnight ? "#0B1420" : "#1E1E1E");
-            previewText.Foreground = Brush.Parse(light ? "#24364A" : "#D4E5F8");
+            preview.Background = Brush.Parse(light ? "#FFFFFF" : midnight ? "#100C11" : "#1E1E1E");
+            previewText.Foreground = Brush.Parse(light ? "#281D21" : "#F3E9EE");
             previewText.FontFamily = new FontFamily(_editorFont.SelectedItem?.ToString() ?? "Cascadia Code");
             previewText.FontSize = double.TryParse(_editorSize.SelectedItem?.ToString(), out var previewSize) ? previewSize : 13;
         }
@@ -209,7 +272,7 @@ public sealed class SettingsDialog : Window
         {
             using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));
             using var client = new HttpClient { Timeout = Timeout.InfiniteTimeSpan };
-            client.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue("DewVPS-Studio", "0.6.0"));
+            client.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue("DewVPS-Studio", "0.7.0"));
             client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/vnd.github+json"));
             using var response = await client.GetAsync(
                 "https://api.github.com/repos/Dark-Developer-c/VPS-Studio/releases?per_page=8",
@@ -243,7 +306,7 @@ public sealed class SettingsDialog : Window
                 row.Children.Add(open);
                 _releaseList.Items.Add(new Border
                 {
-                    BorderBrush = Brush.Parse("#334155"), BorderThickness = new Thickness(0, 0, 0, 1),
+                    BorderBrush = Brush.Parse("#49343D"), BorderThickness = new Thickness(0, 0, 0, 1),
                     Padding = new Thickness(2), Child = row
                 });
                 count++;
@@ -266,8 +329,25 @@ public sealed class SettingsDialog : Window
     private AppPreferences BuildPreferences(AppPreferences current) => new()
     {
         Language = _language.SelectedIndex == 1 ? "ru" : "en",
-        Theme = _theme.SelectedIndex == 1 ? "light" : "dark",
-        Accent = _accent.SelectedIndex switch { 1 => "purple", 2 => "teal", 3 => "green", _ => "blue" },
+        Theme = _theme.SelectedIndex switch { 1 => "light", 2 => "oled", 3 => "warm", _ => "dark" },
+        Accent = _accent.SelectedIndex switch
+        {
+            1 => "red", 2 => "green", 3 => "violet", 4 => "amber", 5 => "rose", 6 => "custom", _ => "crimson"
+        },
+        CustomAccentHex = _customAccentHex.Text?.Trim() ?? current.CustomAccentHex,
+        UiFontFamily = _uiFont.SelectedItem?.ToString() ?? current.UiFontFamily,
+        UiFontSize = double.TryParse(_uiFontSize.SelectedItem?.ToString(), out var uiFontSize) ? uiFontSize : current.UiFontSize,
+        UiScale = _uiScale.SelectedIndex switch
+        {
+            0 => 0.90, 1 => 0.95, 2 => 1.00, 3 => 1.05, 4 => 1.10, 5 => 1.15, 6 => 1.20, _ => current.UiScale
+        },
+        UiDensity = _density.SelectedIndex switch { 0 => "compact", 2 => "spacious", _ => "comfortable" },
+        CornerStyle = _corners.SelectedIndex switch { 0 => "sharp", 2 => "rounded", _ => "soft" },
+        ButtonStyle = _buttonStyle.SelectedIndex switch { 1 => "outline", 2 => "minimal", _ => "filled" },
+        MotionStyle = _motion.SelectedIndex switch { 0 => "off", 2 => "expressive", _ => "subtle" },
+        SurfaceContrast = _contrast.SelectedIndex switch { 0 => "low", 2 => "high", _ => "normal" },
+        ShowStatusBar = _showStatusBar.IsChecked ?? true,
+        ShowWorkspaceInfo = _showWorkspaceInfo.IsChecked ?? true,
         EditorFontFamily = _editorFont.SelectedItem?.ToString() ?? current.EditorFontFamily,
         EditorFontSize = double.TryParse(_editorSize.SelectedItem?.ToString(), out var size) ? size : current.EditorFontSize,
         EditorTheme = _editorTheme.SelectedIndex switch { 1 => "light", 2 => "midnight", _ => "dark" },
@@ -276,7 +356,10 @@ public sealed class SettingsDialog : Window
         EditorShowLineNumbers = _lineNumbers.IsChecked ?? true,
         EditorWordWrap = _wordWrap.IsChecked ?? false,
         WindowWidth = current.WindowWidth,
-        WindowHeight = current.WindowHeight
+        WindowHeight = current.WindowHeight,
+        ExplorerWidth = current.ExplorerWidth,
+        ServerListHeight = current.ServerListHeight,
+        TerminalHeight = current.TerminalHeight
     };
 
     private static void Fill(ComboBox combo, params string[] values)
